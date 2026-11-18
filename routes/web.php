@@ -1,15 +1,19 @@
 <?php
 
+use App\Enums\CarStatus;
+use App\Models\Car;
 use Illuminate\Support\Facades\Route;
 
 // الصفحة الرئيسية: لوحة التحكم
 Route::get('/', function () {
-    // بيانات مؤقتة (لاحقًا نجيبوها من قاعدة البيانات)
     $stats = [
-        ['title' => 'إجمالي السيارات', 'value' => 0, 'icon' => 'bi-car-front',      'color' => 'primary'],
-        ['title' => 'سيارات متاحة',    'value' => 0, 'icon' => 'bi-check-circle',   'color' => 'success'],
-        ['title' => 'حجوزات اليوم',    'value' => 0, 'icon' => 'bi-calendar-check', 'color' => 'warning'],
-        ['title' => 'العملاء',         'value' => 0, 'icon' => 'bi-people',         'color' => 'info'],
+        // أرقام حقيقية من قاعدة البيانات
+        ['title' => 'إجمالي السيارات', 'value' => Car::count(), 'icon' => 'bi-car-front', 'color' => 'primary'],
+        ['title' => 'سيارات متاحة', 'value' => Car::where('status', CarStatus::Available)->count(), 'icon' => 'bi-check-circle', 'color' => 'success'],
+
+        // مؤقتة لين ننشئوا جداول الحجوزات والعملاء
+        ['title' => 'حجوزات اليوم', 'value' => 0, 'icon' => 'bi-calendar-check', 'color' => 'warning'],
+        ['title' => 'العملاء', 'value' => 0, 'icon' => 'bi-people', 'color' => 'info'],
     ];
 
     return view('dashboard', ['stats' => $stats]);
