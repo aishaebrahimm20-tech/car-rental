@@ -1,2 +1,14 @@
 /* Bootstrap - نسخة RTL للغة العربية */
 @import 'bootstrap/dist/css/bootstrap.rtl.min.css';
+
+/* أيقونات Bootstrap */
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* الخط العربي Cairo (عادي + عريض) */
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/700.css';
+
+/* نخلي Bootstrap يستخدم خط Cairo في كل المنظومة */
+:root {
+    --bs-body-font-family: 'Cairo', sans-serif;
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'لوحة التحكم') | {{ config('app.name') }}</title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-body-tertiary">
+
+    {{-- ===== الشريط العلوي ===== --}}
+    <nav class="navbar navbar-dark bg-primary shadow-sm">
+        <div class="container-fluid">
+            {{-- زر القائمة: يظهر في الشاشات الصغيرة فقط --}}
+            <button class="btn btn-outline-light d-lg-none" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <a class="navbar-brand fw-bold" href="{{ route('dashboard') }}">
+                <i class="bi bi-car-front-fill"></i>
+                {{ config('app.name') }}
+            </a>
+
+            <span class="navbar-text text-white small d-none d-md-inline">
+                <i class="bi bi-calendar3"></i>
+                {{ now()->format('Y-m-d') }}
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+
+            {{-- ===== القائمة الجانبية ===== --}}
+            <aside class="col-lg-2 p-0">
+                <div class="offcanvas-lg offcanvas-start bg-white border-end min-vh-100"
+                     tabindex="-1" id="sidebar">
+
+                    <div class="offcanvas-header border-bottom">
+                        <h5 class="offcanvas-title">القائمة</h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="offcanvas" data-bs-target="#sidebar"></button>
+                    </div>
+
+                    <div class="offcanvas-body p-0">
+                        <nav class="nav nav-pills flex-column w-100 p-3 gap-1">
+                            <a href="{{ route('dashboard') }}"
+                               class="nav-link {{ request()->routeIs('dashboard') ? 'active' : 'link-body-emphasis' }}">
+                                <i class="bi bi-speedometer2 me-2"></i> لوحة التحكم
+                            </a>
+                            <a href="#" class="nav-link link-body-emphasis">
+                                <i class="bi bi-car-front me-2"></i> السيارات
+                            </a>
+                            <a href="#" class="nav-link link-body-emphasis">
+                                <i class="bi bi-people me-2"></i> العملاء
+                            </a>
+                            <a href="#" class="nav-link link-body-emphasis">
+                                <i class="bi bi-calendar-check me-2"></i> الحجوزات
+                            </a>
+                            <a href="#" class="nav-link link-body-emphasis">
+                                <i class="bi bi-file-earmark-text me-2"></i> عقود التأجير
+                            </a>
+                            <a href="#" class="nav-link link-body-emphasis">
+                                <i class="bi bi-cash-coin me-2"></i> المدفوعات
+                            </a>
+                            <a href="#" class="nav-link link-body-emphasis">
+                                <i class="bi bi-bar-chart me-2"></i> التقارير
+                            </a>
+                            <a href="#" class="nav-link link-body-emphasis">
+                                <i class="bi bi-person-gear me-2"></i> المستخدمون
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </aside>
+
+            {{-- ===== محتوى الصفحة ===== --}}
+            <main class="col-lg-10 py-4 px-4">
+                @yield('content')
+            </main>
+
+        </div>
+    </div>
+
+</body>
+</html>
