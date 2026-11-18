@@ -30,7 +30,14 @@ class CarFactory extends Factory
             'plate_number' => fake()->unique()->numerify('#-######'),
             'color'        => fake()->randomElement(['أبيض', 'أسود', 'فضي', 'رمادي', 'أحمر', 'أزرق']),
             'daily_rate'   => fake()->randomElement([80, 100, 120, 150, 200, 250, 300, 400]),
-            'status'       => fake()->randomElement(CarStatus::cases()),
+            // "متاحة" مكررة 3 مرات، يعني 60% من السيارات تكون متاحة
+            'status'       => fake()->randomElement([
+                CarStatus::Available,
+                CarStatus::Available,
+                CarStatus::Available,
+                CarStatus::Rented,
+                CarStatus::Maintenance,
+            ]),
             'mileage'      => fake()->numberBetween(5000, 200000),
             'notes'        => null,
         ];

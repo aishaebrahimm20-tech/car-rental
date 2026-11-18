@@ -47,11 +47,12 @@
                     <div class="offcanvas-body p-0">
                         <nav class="nav nav-pills flex-column w-100 p-3 gap-1">
                             <a href="{{ route('dashboard') }}"
-                               class="nav-link {{ request()->routeIs('dashboard') ? 'active' : 'link-body-emphasis' }}">
+                            class="nav-link {{ request()->routeIs('dashboard') ? 'active' : 'link-body-emphasis' }}">
                                 <i class="bi bi-speedometer2 me-2"></i> لوحة التحكم
                             </a>
-                            <a href="#" class="nav-link link-body-emphasis">
-                                <i class="bi bi-car-front me-2"></i> السيارات
+                            <a href="{{ route('cars.index') }}"
+                            class="nav-link {{ request()->routeIs('cars.*') ? 'active' : 'link-body-emphasis' }}">
+                            <i class="bi bi-car-front me-2"></i> السيارات
                             </a>
                             <a href="#" class="nav-link link-body-emphasis">
                                 <i class="bi bi-people me-2"></i> العملاء

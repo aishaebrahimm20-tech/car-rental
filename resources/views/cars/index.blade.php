@@ -1,0 +1,91 @@
+@extends('layouts.app')
+
+@section('title', 'السيارات')
+
+@section('content')
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">السيارات</h1>
+        {{-- يتفعّل في المهمة الجاية --}}
+        <a href="#" class="btn btn-primary disabled">
+            <i class="bi bi-plus-lg"></i> إضافة سيارة
+        </a>
+    </div>
+
+    {{-- ===== البحث والتصفية ===== --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ route('cars.index') }}" class="row g-2">
+                <div class="col-md-6">
+                    <input type="text" name="search" value="{{ $search }}" class="form-control"
+                           placeholder="ابحث بالماركة أو الموديل أو رقم اللوحة...">
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">كل الحالات</option>
+                        @foreach ($statuses as $status)
+                            <option value="{{ $status->value }}" @selected($selectedStatus === $status->value)>
+                                {{ $status->label() }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-search"></i> بحث
+                    </button>
+                    <a href="{{ route('cars.index') }}" class="btn btn-outline-secondary">مسح</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- ===== جدول السيارات ===== --}}
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>السيارة</th>
+                        <th>السنة</th>
+                        <th>رقم اللوحة</th>
+                        <th>اللون</th>
+                        <th>السعر اليومي</th>
+                        <th>الكيلومترات</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($cars as $car)
+                        <tr>
+                            <td class="text-muted">{{ $car->id }}</td>
+                            <td class="fw-bold">{{ $car->brand }} {{ $car->model }}</td>
+                            <td>{{ $car->year }}</td>
+                            <td><span class="badge text-bg-light border" dir="ltr">{{ $car->plate_number }}</span></td>
+                            <td>{{ $car->color ?? '—' }}</td>
+                            <td>{{ number_format($car->daily_rate, 2) }} {{ config('company.currency') }}</td>
+                            <td>{{ number_format($car->mileage) }} كم</td>
+                            <td>
+                                <span class="badge text-bg-{{ $car->status->color() }}">
+                                    {{ $car->status->label() }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-car-front fs-1 d-block mb-2"></i>
+                                لا توجد سيارات مطابقة
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- أزرار الصفحات --}}
+    <div class="mt-3">
+        {{ $cars->links() }}
+    </div>
+@endsection

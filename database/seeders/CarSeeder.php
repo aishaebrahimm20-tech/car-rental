@@ -10,6 +10,5 @@ class CarSeeder extends Seeder
     public function run(): void
     {
         // أنشئ 10 سيارات تجريبية
-        Car::factory()->count(10)->create();
-    }
+        Car::factory()->count(25)->create();    }
 }

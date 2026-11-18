@@ -3,6 +3,7 @@
 use App\Enums\CarStatus;
 use App\Models\Car;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CarController;
 
 // الصفحة الرئيسية: لوحة التحكم
 Route::get('/', function () {
@@ -18,3 +19,7 @@ Route::get('/', function () {
 
     return view('dashboard', ['stats' => $stats]);
 })->name('dashboard');
+
+
+// السيارات (حاليًا صفحة القائمة بس)
+Route::resource('cars', CarController::class)->only(['index']);
