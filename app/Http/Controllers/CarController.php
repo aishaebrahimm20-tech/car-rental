@@ -16,7 +16,6 @@ class CarController extends Controller
         $selectedStatus = $request->query('status');
 
         $cars = Car::query()
-            // لو فيه بحث: دوّر في الماركة أو الموديل أو رقم اللوحة
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('brand', 'like', "%{$search}%")
@@ -24,11 +23,10 @@ class CarController extends Controller
                         ->orWhere('plate_number', 'like', "%{$search}%");
                 });
             })
-            // لو اختار حالة: اعرض السيارات اللي بالحالة هذي بس
             ->when($selectedStatus, fn($query, $status) => $query->where('status', $status))
-            ->latest('id')          // الأحدث أولًا
-            ->paginate(10)          // 10 في كل صفحة
-            ->withQueryString();    // يحافظ على البحث لما تنتقلي بين الصفحات
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('cars.index', [
             'cars'           => $cars,
@@ -42,7 +40,6 @@ class CarController extends Controller
     public function create()
     {
         return view('cars.create', [
-            // سيارة فاضية بقيم افتراضية (الحالة: متاحة، العداد: 0)
             'car'      => new Car(['status' => CarStatus::Available, 'mileage' => 0]),
             'statuses' => CarStatus::cases(),
         ]);
@@ -51,11 +48,39 @@ class CarController extends Controller
     // حفظ السيارة الجديدة
     public function store(CarRequest $request)
     {
-        // validated() = البيانات اللي نجحت في التحقق بس
         Car::create($request->validated());
 
         return redirect()
             ->route('cars.index')
             ->with('success', 'تمت إضافة السيارة بنجاح.');
+    }
+
+    // عرض نموذج تعديل سيارة
+    public function edit(Car $car)
+    {
+        return view('cars.edit', [
+            'car'      => $car,
+            'statuses' => CarStatus::cases(),
+        ]);
+    }
+
+    // حفظ التعديلات
+    public function update(CarRequest $request, Car $car)
+    {
+        $car->update($request->validated());
+
+        return redirect()
+            ->route('cars.index')
+            ->with('success', 'تم تحديث بيانات السيارة بنجاح.');
+    }
+
+    // حذف السيارة (حذف ناعم: تختفي من القوائم لكن تبقى في قاعدة البيانات)
+    public function destroy(Car $car)
+    {
+        $car->delete();
+
+        return redirect()
+            ->route('cars.index')
+            ->with('success', 'تم حذف السيارة بنجاح.');
     }
 }

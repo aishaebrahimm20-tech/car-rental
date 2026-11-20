@@ -20,4 +20,4 @@ Route::get('/', function () {
     return view('dashboard', ['stats' => $stats]);
 })->name('dashboard');
 // السيارات (حاليًا صفحة القائمة بس)
-Route::resource('cars', CarController::class)->only(['index', 'create', 'store']);
+Route::resource('cars', CarController::class)->except(['show']);

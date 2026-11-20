@@ -53,6 +53,7 @@
                         <th>السعر اليومي</th>
                         <th>الكيلومترات</th>
                         <th>الحالة</th>
+                        <th class="text-center">إجراءات</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -70,10 +71,26 @@
                                     {{ $car->status->label() }}
                                 </span>
                             </td>
+                            <td class="text-center text-nowrap">
+                                {{-- زر التعديل --}}
+                                <a href="{{ route('cars.edit', $car) }}" class="btn btn-sm btn-outline-primary" title="تعديل">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                {{-- زر الحذف (يسأل قبل ما يحذف) --}}
+                                <form method="POST" action="{{ route('cars.destroy', $car) }}" class="d-inline"
+                                    onsubmit="return confirm('هل أنت متأكد من حذف هذه السيارة؟');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-5">
+                            <td colspan="9" class="text-center text-muted py-5">
                                 <i class="bi bi-car-front fs-1 d-block mb-2"></i>
                                 لا توجد سيارات مطابقة
                             </td>
