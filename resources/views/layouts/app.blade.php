@@ -79,6 +79,14 @@
 
             {{-- ===== محتوى الصفحة ===== --}}
             <main class="col-lg-10 py-4 px-4">
+                                {{-- رسالة النجاح (تظهر مرة وحدة بعد الحفظ) --}}
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
                 @yield('content')
             </main>
 

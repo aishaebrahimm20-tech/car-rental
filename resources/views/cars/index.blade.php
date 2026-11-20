@@ -6,7 +6,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">السيارات</h1>
         {{-- يتفعّل في المهمة الجاية --}}
-        <a href="#" class="btn btn-primary disabled">
+        <a href="{{ route('cars.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-lg"></i> إضافة سيارة
         </a>
     </div>
@@ -58,7 +58,7 @@
                 <tbody>
                     @forelse ($cars as $car)
                         <tr>
-                            <td class="text-muted">{{ $car->id }}</td>
+                            <td class="text-muted">{{ $cars->firstItem() + $loop->index }}</td>
                             <td class="fw-bold">{{ $car->brand }} {{ $car->model }}</td>
                             <td>{{ $car->year }}</td>
                             <td><span class="badge text-bg-light border" dir="ltr">{{ $car->plate_number }}</span></td>

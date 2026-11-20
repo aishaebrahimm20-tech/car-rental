@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CarStatus;
 use App\Models\Car;
 use Illuminate\Http\Request;
+use App\Http\Requests\CarRequest;
 
 class CarController extends Controller
 {
@@ -35,5 +36,25 @@ class CarController extends Controller
             'selectedStatus' => $selectedStatus,
             'statuses'       => CarStatus::cases(),
         ]);
+    }
+
+    // عرض نموذج إضافة سيارة
+    public function create()
+    {
+        return view('cars.create', [
+            'car'      => new Car(['status' => CarStatus::Available, 'mileage' => 0]),
+            'statuses' => CarStatus::cases(),
+        ]);
+    }
+
+    // حفظ السيارة الجديدة
+    public function store(CarRequest $request)
+    {
+        // validated() = البيانات اللي نجحت في التحقق بس
+        Car::create($request->validated());
+
+        return redirect()
+            ->route('cars.index')
+            ->with('success', 'تمت إضافة السيارة بنجاح.');
     }
 }
