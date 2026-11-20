@@ -54,8 +54,9 @@
                             class="nav-link {{ request()->routeIs('cars.*') ? 'active' : 'link-body-emphasis' }}">
                             <i class="bi bi-car-front me-2"></i> السيارات
                             </a>
-                            <a href="#" class="nav-link link-body-emphasis">
-                                <i class="bi bi-people me-2"></i> العملاء
+                            <a href="{{ route('customers.index') }}"
+                            class="nav-link {{ request()->routeIs('customers.*') ? 'active' : 'link-body-emphasis' }}">
+                            <i class="bi bi-people me-2"></i> العملاء
                             </a>
                             <a href="#" class="nav-link link-body-emphasis">
                                 <i class="bi bi-calendar-check me-2"></i> الحجوزات
