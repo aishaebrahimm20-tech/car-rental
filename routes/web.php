@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\Car;
 use App\Models\Customer;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PaymentController;
 
 // ===== صفحات الزوار =====
 Route::middleware('guest')->group(function () {
@@ -46,7 +47,11 @@ Route::middleware('auth')->group(function () {
     Route::resource('bookings', BookingController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('bookings/{booking}/pickup', [BookingController::class, 'pickUp'])->name('bookings.pickup');
     Route::post('bookings/{booking}/return', [BookingController::class, 'returnCar'])->name('bookings.return');
-    Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel'); // المدفوعات
+    Route::post('bookings/{booking}/payments', [PaymentController::class, 'store'])->name('bookings.payments.store');
+    Route::delete('bookings/{booking}/payments/{payment}', [PaymentController::class, 'destroy'])
+        ->name('bookings.payments.destroy')
+        ->scopeBindings();   // يتأكد إن الدفعة تتبع "نفس" الحجز
 
     // للمدير بس
     Route::middleware('can:admin')->group(function () {

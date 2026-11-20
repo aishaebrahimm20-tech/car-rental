@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Booking extends Model
 {
@@ -60,6 +61,12 @@ class Booking extends Model
         return $this->belongsTo(User::class);
     }
 
+    // الحجز "عنده عدة" دفعات
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest('paid_at')->latest('id');
+    }
+
     // ===== الحجوزات المتداخلة =====
     public function scopeOverlapping(Builder $query, int $carId, $start, $end): Builder
     {
@@ -69,9 +76,7 @@ class Booking extends Model
             ->where('end_date', '>', $start);
     }
 
-    // ===== أسئلة عن حالة الحجز =====
-
-    // هل نقدروا نسلّموا السيارة الآن؟ (مؤكد + جا يوم الاستلام)
+    // ===== حالة الحجز =====
     public function canBePickedUp(): bool
     {
         return $this->status === BookingStatus::Confirmed && $this->start_date->lte(today());
@@ -87,11 +92,51 @@ class Booking extends Model
         return $this->status === BookingStatus::Active;
     }
 
-    // كم يوم تأخر العميل في الإرجاع؟
+    public function isCancelled(): bool
+    {
+        return $this->status === BookingStatus::Cancelled;
+    }
+
     public function lateDays(): int
     {
         return today()->gt($this->end_date)
             ? (int) $this->end_date->diffInDays(today())
             : 0;
+    }
+
+    // ===== الحسابات المالية =====
+
+    // كم دفع العميل؟ (نستخدموا المحسوب مسبقًا لو موجود، باش ما نكرروش الاستعلامات)
+    public function paidAmount(): float
+    {
+        if (array_key_exists('payments_sum_amount', $this->attributes)) {
+            return round((float) $this->attributes['payments_sum_amount'], 2);
+        }
+
+        if ($this->relationLoaded('payments')) {
+            return round((float) $this->payments->sum('amount'), 2);
+        }
+
+        return round((float) $this->payments()->sum('amount'), 2);
+    }
+
+    // كم باقي عليه؟
+    public function remainingAmount(): float
+    {
+        return round(max(0, (float) $this->total_amount - $this->paidAmount()), 2);
+    }
+
+    // شارة حالة الدفع: [النص، اللون]
+    public function paymentBadge(): array
+    {
+        if ($this->paidAmount() <= 0) {
+            return ['غير مدفوع', 'danger'];
+        }
+
+        if ($this->remainingAmount() > 0) {
+            return ['مدفوع جزئيًا', 'warning'];
+        }
+
+        return ['مدفوع', 'success'];
     }
 }

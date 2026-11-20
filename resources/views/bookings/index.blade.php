@@ -52,6 +52,7 @@
                         <th>الأيام</th>
                         <th>المبلغ</th>
                         <th>الحالة</th>
+                        <th>الدفع</th>
                         <th>بواسطة</th>
                     </tr>
                 </thead>
@@ -78,11 +79,19 @@
                                     {{ $booking->status->label() }}
                                 </span>
                             </td>
+                                <td>
+                                @if ($booking->isCancelled())
+                                    <span class="text-muted">—</span>
+                                @else
+                                    @php([$payLabel, $payColor] = $booking->paymentBadge())
+                                    <span class="badge text-bg-{{ $payColor }}">{{ $payLabel }}</span>
+                                @endif
+                            </td>
                             <td class="small text-muted">{{ $booking->user->name }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-5">
+                            <td colspan="10" class="text-center text-muted py-5">
                                 <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
                                 لا توجد حجوزات
                             </td>

@@ -150,4 +150,124 @@
         </div>
 
     </div>
+    
+    {{-- ===== المدفوعات ===== --}}
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-bold">
+            <i class="bi bi-cash-coin"></i> المدفوعات
+        </div>
+        <div class="card-body">
+
+            {{-- الملخص --}}
+            <div class="row g-3 mb-4 text-center">
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-light">
+                        <div class="text-muted small">الإجمالي</div>
+                        <div class="fs-5 fw-bold">{{ number_format($booking->total_amount, 2) }} {{ config('company.currency') }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-success-subtle">
+                        <div class="text-muted small">المدفوع</div>
+                        <div class="fs-5 fw-bold text-success">{{ number_format($booking->paidAmount(), 2) }} {{ config('company.currency') }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 {{ $booking->remainingAmount() > 0 ? 'bg-danger-subtle' : 'bg-light' }}">
+                        <div class="text-muted small">المتبقي</div>
+                        <div class="fs-5 fw-bold {{ $booking->remainingAmount() > 0 ? 'text-danger' : '' }}">
+                            {{ number_format($booking->remainingAmount(), 2) }} {{ config('company.currency') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- سجل الدفعات --}}
+            @if ($booking->payments->isNotEmpty())
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الطريقة</th>
+                                <th>استلمها</th>
+                                <th>ملاحظات</th>
+                                @can('admin') <th></th> @endcan
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($booking->payments as $payment)
+                                <tr>
+                                    <td dir="ltr" style="text-align: right;">{{ $payment->paid_at->format('Y-m-d') }}</td>
+                                    <td class="fw-bold">{{ number_format($payment->amount, 2) }} {{ config('company.currency') }}</td>
+                                    <td>{{ $payment->method->label() }}</td>
+                                    <td class="small text-muted">{{ $payment->user->name }}</td>
+                                    <td class="small">{{ $payment->notes ?? '—' }}</td>
+                                    @can('admin')
+                                        <td class="text-end">
+                                            <form method="POST" action="{{ route('bookings.payments.destroy', [$booking, $payment]) }}"
+                                                  onsubmit="return confirm('هل أنت متأكد من حذف هذه الدفعة؟');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    @endcan
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
+            {{-- تسجيل دفعة جديدة --}}
+            @if (! $booking->isCancelled() && $booking->remainingAmount() > 0)
+                <form method="POST" action="{{ route('bookings.payments.store', $booking) }}" class="row g-2 align-items-end" novalidate>
+                    @csrf
+                    <div class="col-md-3">
+                        <label for="amount" class="form-label">المبلغ</label>
+                        <input type="number" step="0.01" id="amount" name="amount"
+                               value="{{ old('amount', $booking->remainingAmount()) }}"
+                               class="form-control @error('amount') is-invalid @enderror">
+                        @error('amount') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-3">
+                        <label for="method" class="form-label">طريقة الدفع</label>
+                        <select id="method" name="method" class="form-select @error('method') is-invalid @enderror">
+                            @foreach (\App\Enums\PaymentMethod::cases() as $method)
+                                <option value="{{ $method->value }}" @selected(old('method') === $method->value)>{{ $method->label() }}</option>
+                            @endforeach
+                        </select>
+                        @error('method') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-2">
+                        <label for="paid_at" class="form-label">التاريخ</label>
+                        <input type="date" id="paid_at" name="paid_at" max="{{ today()->format('Y-m-d') }}"
+                               value="{{ old('paid_at', today()->format('Y-m-d')) }}"
+                               class="form-control @error('paid_at') is-invalid @enderror">
+                        @error('paid_at') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-2">
+                        <label for="notes" class="form-label">ملاحظات</label>
+                        <input type="text" id="notes" name="notes" value="{{ old('notes') }}"
+                               class="form-control @error('notes') is-invalid @enderror" placeholder="رقم الصك...">
+                        @error('notes') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-plus-lg"></i> تسجيل
+                        </button>
+                    </div>
+                </form>
+            @elseif ($booking->remainingAmount() <= 0 && ! $booking->isCancelled())
+                <div class="alert alert-success mb-0">
+                    <i class="bi bi-check-circle-fill"></i> الحجز مدفوع بالكامل.
+                </div>
+            @endif
+
+        </div>
+    </div>
 @endsection

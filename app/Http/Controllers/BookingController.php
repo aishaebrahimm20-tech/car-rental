@@ -22,6 +22,7 @@ class BookingController extends Controller
         $selectedStatus = $request->query('status');
 
         $bookings = Booking::with(['customer', 'car', 'user'])
+            ->withSum('payments', 'amount')   // مجموع المدفوع لكل حجز (باستعلام واحد)
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->whereHas('customer', fn($c) => $c->where('full_name', 'like', "%{$search}%")
@@ -94,7 +95,7 @@ class BookingController extends Controller
     // صفحة تفاصيل الحجز
     public function show(Booking $booking)
     {
-        $booking->load(['customer', 'car', 'user']);
+        $booking->load(['customer', 'car', 'user', 'payments.user']);
 
         return view('bookings.show', ['booking' => $booking]);
     }
