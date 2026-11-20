@@ -7,6 +7,9 @@ use App\Http\Controllers\CustomerController;
 use App\Models\Car;
 use App\Models\Customer;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+
+
 
 // ===== صفحات الزوار (اللي ما سجلوش دخول) =====
 Route::middleware('guest')->group(function () {
@@ -34,4 +37,8 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('cars', CarController::class)->except(['show']);
     Route::resource('customers', CustomerController::class)->except(['show']);
+    // المستخدمون (للمدير بس)
+    Route::middleware('can:admin')->group(function () {
+        Route::resource('users', UserController::class)->except(['show', 'destroy']);
+    });
 });

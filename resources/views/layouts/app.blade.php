@@ -94,8 +94,9 @@
                                 <i class="bi bi-bar-chart me-2"></i> التقارير
                             </a>
                             @can('admin')
-                            <a href="#" class="nav-link link-body-emphasis">
-                                <i class="bi bi-person-gear me-2"></i> المستخدمون
+                            <a href="{{ route('users.index') }}"
+                                class="nav-link {{ request()->routeIs('users.*') ? 'active' : 'link-body-emphasis' }}">
+                                    <i class="bi bi-person-gear me-2"></i> المستخدمون
                             </a>
                             @endcan
                         </nav>
@@ -110,6 +111,14 @@
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         <i class="bi bi-check-circle-fill me-2"></i>
                         {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+                                {{-- رسالة الخطأ --}}
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {{ session('error') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
