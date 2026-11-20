@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CarStatus;
+use App\Http\Requests\CarRequest;
 use App\Models\Car;
 use Illuminate\Http\Request;
-use App\Http\Requests\CarRequest;
 
 class CarController extends Controller
 {
@@ -42,6 +42,7 @@ class CarController extends Controller
     public function create()
     {
         return view('cars.create', [
+            // سيارة فاضية بقيم افتراضية (الحالة: متاحة، العداد: 0)
             'car'      => new Car(['status' => CarStatus::Available, 'mileage' => 0]),
             'statuses' => CarStatus::cases(),
         ]);
