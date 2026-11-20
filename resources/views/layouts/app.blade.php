@@ -81,8 +81,9 @@
                             class="nav-link {{ request()->routeIs('customers.*') ? 'active' : 'link-body-emphasis' }}">
                             <i class="bi bi-people me-2"></i> العملاء
                             </a>
-                            <a href="#" class="nav-link link-body-emphasis">
-                                <i class="bi bi-calendar-check me-2"></i> الحجوزات
+                            <a href="{{ route('bookings.index') }}"
+                            class="nav-link {{ request()->routeIs('bookings.*') ? 'active' : 'link-body-emphasis' }}">
+                            <i class="bi bi-calendar-check me-2"></i> الحجوزات
                             </a>
                             <a href="#" class="nav-link link-body-emphasis">
                                 <i class="bi bi-file-earmark-text me-2"></i> عقود التأجير
@@ -127,6 +128,7 @@
 
         </div>
     </div>
-
+    {{-- سكربتات خاصة بكل صفحة --}}
+    @stack('scripts')
 </body>
 </html>
