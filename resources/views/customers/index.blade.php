@@ -67,18 +67,23 @@
                                 @endif
                             </td>
                             <td>{{ $customer->address ?? '—' }}</td>
-                            <td class="text-center text-nowrap">
+                                <td class="text-center text-nowrap">
+                                {{-- زر التعديل (للكل) --}}
                                 <a href="{{ route('customers.edit', $customer) }}" class="btn btn-sm btn-outline-primary" title="تعديل">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <form method="POST" action="{{ route('customers.destroy', $customer) }}" class="d-inline"
-                                      onsubmit="return confirm('هل أنت متأكد من حذف هذا العميل؟');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+
+                                {{-- زر الحذف (للمدير بس) --}}
+                                @can('admin')
+                                    <form method="POST" action="{{ route('customers.destroy', $customer) }}" class="d-inline"
+                                        onsubmit="return confirm('هل أنت متأكد من حذف هذا العميل؟');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

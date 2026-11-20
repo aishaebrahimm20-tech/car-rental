@@ -71,21 +71,23 @@
                                     {{ $car->status->label() }}
                                 </span>
                             </td>
-                            <td class="text-center text-nowrap">
-                                {{-- زر التعديل --}}
+                                <td class="text-center text-nowrap">
+                                {{-- زر التعديل (للكل) --}}
                                 <a href="{{ route('cars.edit', $car) }}" class="btn btn-sm btn-outline-primary" title="تعديل">
                                     <i class="bi bi-pencil"></i>
                                 </a>
 
-                                {{-- زر الحذف (يسأل قبل ما يحذف) --}}
-                                <form method="POST" action="{{ route('cars.destroy', $car) }}" class="d-inline"
-                                    onsubmit="return confirm('هل أنت متأكد من حذف هذه السيارة؟');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+                                {{-- زر الحذف (للمدير بس) --}}
+                                @can('admin')
+                                    <form method="POST" action="{{ route('cars.destroy', $car) }}" class="d-inline"
+                                        onsubmit="return confirm('هل أنت متأكد من حذف هذه السيارة؟');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

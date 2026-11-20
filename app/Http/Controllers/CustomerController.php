@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;   // ← جديد (1)
 
 class CustomerController extends Controller
 {
@@ -68,6 +69,8 @@ class CustomerController extends Controller
     // حذف العميل (حذف ناعم)
     public function destroy(Customer $customer)
     {
+        Gate::authorize('admin');   // ← جديد (2): الحذف للمدير بس
+
         $customer->delete();
 
         return redirect()

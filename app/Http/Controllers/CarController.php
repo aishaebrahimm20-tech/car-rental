@@ -6,6 +6,7 @@ use App\Enums\CarStatus;
 use App\Http\Requests\CarRequest;
 use App\Models\Car;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CarController extends Controller
 {
@@ -77,6 +78,7 @@ class CarController extends Controller
     // حذف السيارة (حذف ناعم: تختفي من القوائم لكن تبقى في قاعدة البيانات)
     public function destroy(Car $car)
     {
+        Gate::authorize('admin'); // الحذف للمدير بس
         $car->delete();
 
         return redirect()

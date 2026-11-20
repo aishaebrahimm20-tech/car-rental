@@ -23,10 +23,33 @@
                 {{ config('app.name') }}
             </a>
 
-            <span class="navbar-text text-white small d-none d-md-inline">
-                <i class="bi bi-calendar3"></i>
-                {{ now()->format('Y-m-d') }}
-            </span>
+                <div class="d-flex align-items-center gap-3">
+                <span class="navbar-text text-white small d-none d-md-inline">
+                    <i class="bi bi-calendar3"></i>
+                    {{ now()->format('Y-m-d') }}
+                </span>
+
+                {{-- المستخدم الحالي + تسجيل الخروج --}}
+                @auth
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ auth()->user()->name }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text small text-muted">{{ auth()->user()->role->label() }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-left"></i> تسجيل الخروج
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endauth
+            </div>
         </div>
     </nav>
 
@@ -70,9 +93,11 @@
                             <a href="#" class="nav-link link-body-emphasis">
                                 <i class="bi bi-bar-chart me-2"></i> التقارير
                             </a>
+                            @can('admin')
                             <a href="#" class="nav-link link-body-emphasis">
                                 <i class="bi bi-person-gear me-2"></i> المستخدمون
                             </a>
+                            @endcan
                         </nav>
                     </div>
                 </div>
