@@ -58,7 +58,9 @@
                 <tbody>
                     @forelse ($bookings as $booking)
                         <tr>
-                            <td class="fw-bold">#{{ $booking->id }}</td>
+                            <td class="fw-bold">
+                            <a href="{{ route('bookings.show', $booking) }}" class="text-decoration-none">#{{ $booking->id }}</a>
+                            </td>
                             <td>
                                 <div class="fw-bold">{{ $booking->customer->full_name }}</div>
                                 <div class="small text-muted" dir="ltr" style="text-align: right;">{{ $booking->customer->phone }}</div>

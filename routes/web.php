@@ -43,7 +43,10 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('cars', CarController::class)->except(['show']);
     Route::resource('customers', CustomerController::class)->except(['show']);
-    Route::resource('bookings', BookingController::class)->only(['index', 'create', 'store']);
+    Route::resource('bookings', BookingController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('bookings/{booking}/pickup', [BookingController::class, 'pickUp'])->name('bookings.pickup');
+    Route::post('bookings/{booking}/return', [BookingController::class, 'returnCar'])->name('bookings.return');
+    Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
     // للمدير بس
     Route::middleware('can:admin')->group(function () {

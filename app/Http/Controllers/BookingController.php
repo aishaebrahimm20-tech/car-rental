@@ -21,7 +21,7 @@ class BookingController extends Controller
         $search = $request->query('search');
         $selectedStatus = $request->query('status');
 
-        $bookings = Booking::with(['customer', 'car', 'user'])   // نجيبوا البيانات المرتبطة مرة وحدة
+        $bookings = Booking::with(['customer', 'car', 'user'])
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->whereHas('customer', fn($c) => $c->where('full_name', 'like', "%{$search}%")
@@ -47,7 +47,6 @@ class BookingController extends Controller
     {
         return view('bookings.create', [
             'customers' => Customer::orderBy('full_name')->get(),
-            // السيارات اللي مش في الصيانة بس
             'cars'      => Car::where('status', '!=', CarStatus::Maintenance)
                 ->orderBy('brand')->orderBy('model')->get(),
         ]);
@@ -58,16 +57,12 @@ class BookingController extends Controller
     {
         $data = $request->validated();
 
-        // Transaction: يا يتنفذ كل شيء، يا ما يتنفذ شيء
         $booking = DB::transaction(function () use ($data, $request) {
-
-            // نقفلوا السيارة مؤقتًا، باش ما يحجزهاش موظف ثاني في نفس اللحظة
             $car = Car::lockForUpdate()->findOrFail($data['car_id']);
 
             $start = Carbon::parse($data['start_date']);
             $end   = Carbon::parse($data['end_date']);
 
-            // نتأكدوا مرة ثانية "داخل القفل"
             if (Booking::overlapping($car->id, $start, $end)->exists()) {
                 throw ValidationException::withMessages([
                     'car_id' => 'تم حجز هذه السيارة للتو من مستخدم آخر. اختر سيارة أو تواريخ أخرى.',
@@ -83,16 +78,135 @@ class BookingController extends Controller
                 'start_date'   => $start,
                 'end_date'     => $end,
                 'days'         => $days,
-                'daily_rate'   => $car->daily_rate,               // نحفظوا سعر اليوم "وقت الحجز"
+                'daily_rate'   => $car->daily_rate,
                 'total_amount' => $days * $car->daily_rate,
                 'status'       => BookingStatus::Confirmed,
                 'notes'        => $data['notes'] ?? null,
             ]);
         });
 
+        // بعد الحفظ نمشوا لصفحة تفاصيل الحجز
         return redirect()
-            ->route('bookings.index')
-            ->with('success', 'تم إنشاء الحجز رقم ' . $booking->id . ' بنجاح. المبلغ الإجمالي: '
-                . number_format($booking->total_amount, 2) . ' ' . config('company.currency'));
+            ->route('bookings.show', $booking)
+            ->with('success', 'تم إنشاء الحجز رقم ' . $booking->id . ' بنجاح.');
+    }
+
+    // صفحة تفاصيل الحجز
+    public function show(Booking $booking)
+    {
+        $booking->load(['customer', 'car', 'user']);
+
+        return view('bookings.show', ['booking' => $booking]);
+    }
+
+    // تسليم السيارة للعميل (مؤكد ← جارٍ)
+    public function pickUp(Request $request, Booking $booking)
+    {
+        if (! $booking->canBePickedUp()) {
+            return back()->with('error', 'لا يمكن تسليم السيارة لهذا الحجز الآن.');
+        }
+
+        $request->validate([
+            'pickup_mileage' => ['required', 'integer', 'min:' . $booking->car->mileage],
+        ], [
+            'pickup_mileage.required' => 'قراءة العداد عند التسليم مطلوبة.',
+            'pickup_mileage.integer'  => 'قراءة العداد يجب أن تكون رقمًا صحيحًا.',
+            'pickup_mileage.min'      => 'قراءة العداد لا يمكن أن تكون أقل من القراءة الحالية (:min كم).',
+        ]);
+
+        DB::transaction(function () use ($request, $booking) {
+            $car = Car::lockForUpdate()->findOrFail($booking->car_id);
+
+            // السيارة لازم تكون فاضية فعلًا
+            if ($car->status === CarStatus::Rented) {
+                throw ValidationException::withMessages([
+                    'pickup_mileage' => 'السيارة ما زالت مع عميل آخر ولم تُرجع بعد.',
+                ]);
+            }
+            if ($car->status === CarStatus::Maintenance) {
+                throw ValidationException::withMessages([
+                    'pickup_mileage' => 'السيارة في الصيانة حاليًا.',
+                ]);
+            }
+
+            $mileage = $request->integer('pickup_mileage');
+
+            $booking->update([
+                'status'         => BookingStatus::Active,
+                'pickup_mileage' => $mileage,
+                'picked_up_at'   => now(),
+            ]);
+
+            $car->update([
+                'status'  => CarStatus::Rented,
+                'mileage' => $mileage,
+            ]);
+        });
+
+        return redirect()
+            ->route('bookings.show', $booking)
+            ->with('success', 'تم تسليم السيارة للعميل.');
+    }
+
+    // استلام السيارة من العميل (جارٍ ← مكتمل)
+    public function returnCar(Request $request, Booking $booking)
+    {
+        if (! $booking->isActive()) {
+            return back()->with('error', 'هذا الحجز ليس جاريًا.');
+        }
+
+        $request->validate([
+            'return_mileage' => ['required', 'integer', 'min:' . $booking->pickup_mileage],
+        ], [
+            'return_mileage.required' => 'قراءة العداد عند الاستلام مطلوبة.',
+            'return_mileage.integer'  => 'قراءة العداد يجب أن تكون رقمًا صحيحًا.',
+            'return_mileage.min'      => 'قراءة العداد لا يمكن أن تكون أقل من قراءة التسليم (:min كم).',
+        ]);
+
+        $lateDays = $booking->lateDays();
+
+        DB::transaction(function () use ($request, $booking, $lateDays) {
+            $car = Car::lockForUpdate()->findOrFail($booking->car_id);
+
+            $mileage = $request->integer('return_mileage');
+            $days    = $booking->days + $lateDays;   // أيام التأخير تنحسب بنفس سعر اليوم
+
+            $booking->update([
+                'status'         => BookingStatus::Completed,
+                'return_mileage' => $mileage,
+                'returned_at'    => now(),
+                'days'           => $days,
+                'total_amount'   => $days * $booking->daily_rate,
+            ]);
+
+            $car->update([
+                'status'  => CarStatus::Available,
+                'mileage' => $mileage,
+            ]);
+        });
+
+        $message = 'تم استلام السيارة وإنهاء الحجز.';
+        if ($lateDays > 0) {
+            $message .= " تمت إضافة {$lateDays} يوم تأخير على المبلغ.";
+        }
+
+        return redirect()->route('bookings.show', $booking)->with('success', $message);
+    }
+
+    // إلغاء الحجز (مسموح قبل التسليم بس)
+    public function cancel(Booking $booking)
+    {
+        if (! $booking->isConfirmed()) {
+            return back()->with('error', 'يمكن إلغاء الحجوزات المؤكدة فقط، قبل تسليم السيارة.');
+        }
+
+        $booking->update([
+            'status'       => BookingStatus::Cancelled,
+            'cancelled_at' => now(),
+        ]);
+
+        return redirect()
+            ->route('bookings.show', $booking)
+            ->with('success', 'تم إلغاء الحجز.');
     }
 }

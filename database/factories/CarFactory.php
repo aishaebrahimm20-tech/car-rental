@@ -35,7 +35,6 @@ class CarFactory extends Factory
                 CarStatus::Available,
                 CarStatus::Available,
                 CarStatus::Available,
-                CarStatus::Rented,
                 CarStatus::Maintenance,
             ]),
             'mileage'      => fake()->numberBetween(5000, 200000),
