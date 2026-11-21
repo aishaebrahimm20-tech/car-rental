@@ -11,6 +11,30 @@ use Illuminate\Validation\Rule;
 
 class PaymentController extends Controller
 {
+    // سجل كل المدفوعات (مع فلتر بالتاريخ)
+    public function index(Request $request)
+    {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to'   => ['nullable', 'date', 'after_or_equal:from'],
+        ], [
+            'to.after_or_equal' => 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.',
+        ]);
+
+        $from = $request->query('from', now()->startOfMonth()->toDateString());
+        $to   = $request->query('to', now()->toDateString());
+
+        $query = Payment::whereBetween('paid_at', [$from, $to]);
+
+        return view('payments.index', [
+            'payments' => (clone $query)->with(['booking.customer', 'user'])
+                ->latest('paid_at')->latest('id')
+                ->paginate(20)->withQueryString(),
+            'total'    => (clone $query)->sum('amount'),
+            'from'     => $from,
+            'to'       => $to,
+        ]);
+    }
     // تسجيل دفعة جديدة لحجز
     public function store(Request $request, Booking $booking)
     {

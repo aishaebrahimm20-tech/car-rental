@@ -82,19 +82,23 @@
                             <i class="bi bi-people me-2"></i> العملاء
                             </a>
                             <a href="{{ route('bookings.index') }}"
-                            class="nav-link {{ request()->routeIs('bookings.*') ? 'active' : 'link-body-emphasis' }}">
+                            class="nav-link {{ request()->routeIs('bookings.*') && ! (request()->routeIs('bookings.index') && request('status') === 'active') ? 'active' : 'link-body-emphasis' }}">
                             <i class="bi bi-calendar-check me-2"></i> الحجوزات
                             </a>
                             <a href="{{ route('bookings.index', ['status' => 'active']) }}"
                             class="nav-link {{ request()->routeIs('bookings.index') && request('status') === 'active' ? 'active' : 'link-body-emphasis' }}">
                             <i class="bi bi-file-earmark-text me-2"></i> العقود الجارية
                             </a>
-                            <a href="#" class="nav-link link-body-emphasis">
-                                <i class="bi bi-cash-coin me-2"></i> المدفوعات
+                            <a href="{{ route('payments.index') }}"
+                            class="nav-link {{ request()->routeIs('payments.*') ? 'active' : 'link-body-emphasis' }}">
+                            <i class="bi bi-cash-coin me-2"></i> المدفوعات
                             </a>
-                            <a href="#" class="nav-link link-body-emphasis">
-                                <i class="bi bi-bar-chart me-2"></i> التقارير
+                            @can('admin')
+                            <a href="{{ route('reports.index') }}"
+                            class="nav-link {{ request()->routeIs('reports.*') ? 'active' : 'link-body-emphasis' }}">
+                            <i class="bi bi-bar-chart me-2"></i> التقارير
                             </a>
+                            @endcan
                             @can('admin')
                             <a href="{{ route('users.index') }}"
                                 class="nav-link {{ request()->routeIs('users.*') ? 'active' : 'link-body-emphasis' }}">
