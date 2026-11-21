@@ -8,9 +8,16 @@
             الحجز #{{ $booking->id }}
             <span class="badge text-bg-{{ $booking->status->color() }} fs-6 align-middle">{{ $booking->status->label() }}</span>
         </h1>
-        <a href="{{ route('bookings.index') }}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-right"></i> رجوع للقائمة
-        </a>
+                <div class="d-flex gap-2">
+            @unless ($booking->isCancelled())
+                <a href="{{ route('bookings.contract', $booking) }}" target="_blank" class="btn btn-outline-primary">
+                    <i class="bi bi-printer"></i> طباعة العقد
+                </a>
+            @endunless
+            <a href="{{ route('bookings.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-right"></i> رجوع للقائمة
+            </a>
+        </div>
     </div>
 
     <div class="row g-4">

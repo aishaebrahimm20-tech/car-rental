@@ -12,7 +12,7 @@ use App\Models\Car;
 use App\Models\Customer;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PaymentController;
-
+use App\Http\Controllers\BookingContractController;
 // ===== صفحات الزوار =====
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');

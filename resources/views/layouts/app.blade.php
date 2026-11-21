@@ -85,8 +85,9 @@
                             class="nav-link {{ request()->routeIs('bookings.*') ? 'active' : 'link-body-emphasis' }}">
                             <i class="bi bi-calendar-check me-2"></i> الحجوزات
                             </a>
-                            <a href="#" class="nav-link link-body-emphasis">
-                                <i class="bi bi-file-earmark-text me-2"></i> عقود التأجير
+                            <a href="{{ route('bookings.index', ['status' => 'active']) }}"
+                            class="nav-link {{ request()->routeIs('bookings.index') && request('status') === 'active' ? 'active' : 'link-body-emphasis' }}">
+                            <i class="bi bi-file-earmark-text me-2"></i> العقود الجارية
                             </a>
                             <a href="#" class="nav-link link-body-emphasis">
                                 <i class="bi bi-cash-coin me-2"></i> المدفوعات
