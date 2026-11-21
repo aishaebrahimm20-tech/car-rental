@@ -15,7 +15,7 @@
         <div class="card-body">
             <form method="GET" action="{{ route('customers.index') }}" class="row g-2">
                 <div class="col-md-9">
-                    <input type="text" name="search" value="{{ $search }}" class="form-control"
+                    <input type="text" name="search" aria-label="بحث في العملاء" value="{{ $search }}" class="form-control"
                            placeholder="ابحث بالاسم أو الهاتف أو الرقم الوطني أو رقم الرخصة...">
                 </div>
                 <div class="col-md-3 d-flex gap-2">

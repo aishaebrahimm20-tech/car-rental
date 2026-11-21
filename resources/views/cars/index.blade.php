@@ -16,11 +16,11 @@
         <div class="card-body">
             <form method="GET" action="{{ route('cars.index') }}" class="row g-2">
                 <div class="col-md-6">
-                    <input type="text" name="search" value="{{ $search }}" class="form-control"
+                    <input type="text" name="search" aria-label="بحث في السيارات" value="{{ $search }}" class="form-control"
                            placeholder="ابحث بالماركة أو الموديل أو رقم اللوحة...">
                 </div>
                 <div class="col-md-3">
-                    <select name="status" class="form-select">
+                    <select name="status" class="form-select" aria-label="تصفية حسب الحالة">
                         <option value="">كل الحالات</option>
                         @foreach ($statuses as $status)
                             <option value="{{ $status->value }}" @selected($selectedStatus === $status->value)>
