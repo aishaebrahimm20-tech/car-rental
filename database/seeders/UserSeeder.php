@@ -14,9 +14,9 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@carrental.ly'],
             [
-                'name'      => 'مدير النظام',
-                'password'  => 'Admin@12345',
-                'role'      => UserRole::Admin,
+                'name' => 'مدير النظام',
+                'password' => 'Admin@12345',
+                'role' => UserRole::Admin,
                 'is_active' => true,
             ]
         );
@@ -25,9 +25,9 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'employee@carrental.ly'],
             [
-                'name'      => 'موظف الاستقبال',
-                'password'  => 'Employee@12345',
-                'role'      => UserRole::Employee,
+                'name' => 'موظف الاستقبال',
+                'password' => 'Employee@12345',
+                'role' => UserRole::Employee,
                 'is_active' => true,
             ]
         );

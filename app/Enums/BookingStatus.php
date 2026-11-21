@@ -6,7 +6,7 @@ namespace App\Enums;
 enum BookingStatus: string
 {
     case Confirmed = 'confirmed';   // محجوز، والعميل لسه ما استلمش السيارة
-    case Active    = 'active';      // السيارة مع العميل
+    case Active = 'active';      // السيارة مع العميل
     case Completed = 'completed';   // رجّع السيارة، والحجز انتهى
     case Cancelled = 'cancelled';   // ملغي
 
@@ -14,7 +14,7 @@ enum BookingStatus: string
     {
         return match ($this) {
             self::Confirmed => 'مؤكد',
-            self::Active    => 'جارٍ',
+            self::Active => 'جارٍ',
             self::Completed => 'مكتمل',
             self::Cancelled => 'ملغي',
         };
@@ -24,7 +24,7 @@ enum BookingStatus: string
     {
         return match ($this) {
             self::Confirmed => 'primary',
-            self::Active    => 'warning',
+            self::Active => 'warning',
             self::Completed => 'success',
             self::Cancelled => 'secondary',
         };

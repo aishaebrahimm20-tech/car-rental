@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CustomerRequest;
-use App\Models\Customer;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;   // ← جديد (1)
 use App\Enums\BookingStatus;
+use App\Http\Requests\CustomerRequest;
 use App\Models\Booking;
+use App\Models\Customer;   // ← جديد (1)
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CustomerController extends Controller
 {
@@ -32,14 +32,14 @@ class CustomerController extends Controller
 
         return view('customers.index', [
             'customers' => $customers,
-            'search'    => $search,
+            'search' => $search,
         ]);
     }
 
     // نموذج إضافة عميل
     public function create()
     {
-        return view('customers.create', ['customer' => new Customer()]);
+        return view('customers.create', ['customer' => new Customer]);
     }
 
     // حفظ العميل الجديد

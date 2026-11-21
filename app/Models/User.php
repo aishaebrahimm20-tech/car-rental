@@ -29,9 +29,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',   // كلمة المرور تتشفّر تلقائيًا 🔒
-            'role'              => UserRole::class,
-            'is_active'         => 'boolean',
+            'password' => 'hashed',   // كلمة المرور تتشفّر تلقائيًا 🔒
+            'role' => UserRole::class,
+            'is_active' => 'boolean',
         ];
     }
 

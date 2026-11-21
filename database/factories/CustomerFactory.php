@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Customer;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Customer>
+ * @extends Factory<Customer>
  */
 class CustomerFactory extends Factory
 {
@@ -15,16 +16,16 @@ class CustomerFactory extends Factory
         $isLibyan = fake()->boolean(85);
 
         return [
-            'full_name'              => fake()->name(),
-            'phone'                  => '09' . fake()->randomElement(['1', '2', '4']) . fake()->numerify('#######'),
-            'email'                  => fake()->boolean(60) ? fake()->unique()->numerify('client####') . '@example.com' : null,
-            'national_id'            => $isLibyan ? fake()->unique()->numerify(fake()->randomElement(['1', '2']) . '###########') : null,
-            'passport_number'        => $isLibyan ? null : strtoupper(fake()->unique()->bothify('??#######')),
+            'full_name' => fake()->name(),
+            'phone' => '09'.fake()->randomElement(['1', '2', '4']).fake()->numerify('#######'),
+            'email' => fake()->boolean(60) ? fake()->unique()->numerify('client####').'@example.com' : null,
+            'national_id' => $isLibyan ? fake()->unique()->numerify(fake()->randomElement(['1', '2']).'###########') : null,
+            'passport_number' => $isLibyan ? null : strtoupper(fake()->unique()->bothify('??#######')),
             'driving_license_number' => fake()->unique()->numerify('DL-########'),
             'driving_license_expiry' => fake()->dateTimeBetween('-1 year', '+5 years'),
-            'date_of_birth'          => fake()->dateTimeBetween('-65 years', '-20 years'),
-            'address'                => fake()->randomElement(['طرابلس', 'مصراتة', 'الخمس', 'زليتن', 'بنغازي', 'الزاوية', 'سبها']),
-            'notes'                  => null,
+            'date_of_birth' => fake()->dateTimeBetween('-65 years', '-20 years'),
+            'address' => fake()->randomElement(['طرابلس', 'مصراتة', 'الخمس', 'زليتن', 'بنغازي', 'الزاوية', 'سبها']),
+            'notes' => null,
         ];
     }
 }

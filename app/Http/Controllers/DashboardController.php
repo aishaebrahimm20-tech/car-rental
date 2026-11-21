@@ -22,7 +22,7 @@ class DashboardController extends Controller
         // البطاقة الرابعة: الإيرادات للمدير، وعدد العملاء للموظف
         if (auth()->user()->isAdmin()) {
             $revenue = Payment::whereBetween('paid_at', [now()->startOfMonth()->toDateString(), now()->toDateString()])->sum('amount');
-            $stats[] = ['title' => 'إيرادات هذا الشهر', 'value' => number_format($revenue, 2) . ' ' . config('company.currency'), 'icon' => 'bi-cash-stack', 'color' => 'info'];
+            $stats[] = ['title' => 'إيرادات هذا الشهر', 'value' => number_format($revenue, 2).' '.config('company.currency'), 'icon' => 'bi-cash-stack', 'color' => 'info'];
         } else {
             $stats[] = ['title' => 'العملاء', 'value' => Customer::count(), 'icon' => 'bi-people', 'color' => 'info'];
         }

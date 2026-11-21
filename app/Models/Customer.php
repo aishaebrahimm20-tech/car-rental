@@ -28,7 +28,7 @@ class Customer extends Model
     {
         return [
             'driving_license_expiry' => 'date',
-            'date_of_birth'          => 'date',
+            'date_of_birth' => 'date',
         ];
     }
 

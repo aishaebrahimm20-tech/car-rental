@@ -15,15 +15,15 @@ class ReportController extends Controller
         // الفترة (الافتراضي: من أول الشهر لليوم)
         $request->validate([
             'from' => ['nullable', 'date'],
-            'to'   => ['nullable', 'date', 'after_or_equal:from'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
         ], [
-            'from.date'         => 'تاريخ البداية غير صحيح.',
-            'to.date'           => 'تاريخ النهاية غير صحيح.',
+            'from.date' => 'تاريخ البداية غير صحيح.',
+            'to.date' => 'تاريخ النهاية غير صحيح.',
             'to.after_or_equal' => 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.',
         ]);
 
         $from = Carbon::parse($request->query('from', now()->startOfMonth()->toDateString()))->toDateString();
-        $to   = Carbon::parse($request->query('to', now()->toDateString()))->toDateString();
+        $to = Carbon::parse($request->query('to', now()->toDateString()))->toDateString();
 
         // 1) الإيرادات المحصّلة في الفترة
         $collected = Payment::whereBetween('paid_at', [$from, $to])->sum('amount');
@@ -55,7 +55,7 @@ class ReportController extends Controller
         $outstanding = Booking::where('status', '!=', BookingStatus::Cancelled->value)
             ->withSum('payments', 'amount')
             ->get()
-            ->sum(fn(Booking $booking) => $booking->remainingAmount());
+            ->sum(fn (Booking $booking) => $booking->remainingAmount());
 
         return view('reports.index', compact('from', 'to', 'collected', 'byMethod', 'byStatus', 'topCars', 'outstanding'));
     }

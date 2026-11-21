@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BookingStatus;
 use App\Enums\CarStatus;
 use App\Http\Requests\CarRequest;
+use App\Models\Booking;
 use App\Models\Car;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use App\Enums\BookingStatus;
-use App\Models\Booking;
 
 class CarController extends Controller
 {
@@ -26,16 +26,16 @@ class CarController extends Controller
                         ->orWhere('plate_number', 'like', "%{$search}%");
                 });
             })
-            ->when($selectedStatus, fn($query, $status) => $query->where('status', $status))
+            ->when($selectedStatus, fn ($query, $status) => $query->where('status', $status))
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
         return view('cars.index', [
-            'cars'           => $cars,
-            'search'         => $search,
+            'cars' => $cars,
+            'search' => $search,
             'selectedStatus' => $selectedStatus,
-            'statuses'       => CarStatus::cases(),
+            'statuses' => CarStatus::cases(),
         ]);
     }
 
@@ -43,7 +43,7 @@ class CarController extends Controller
     public function create()
     {
         return view('cars.create', [
-            'car'      => new Car(['status' => CarStatus::Available, 'mileage' => 0]),
+            'car' => new Car(['status' => CarStatus::Available, 'mileage' => 0]),
             'statuses' => CarStatus::cases(),
         ]);
     }
@@ -62,7 +62,7 @@ class CarController extends Controller
     public function edit(Car $car)
     {
         return view('cars.edit', [
-            'car'      => $car,
+            'car' => $car,
             'statuses' => CarStatus::cases(),
         ]);
     }

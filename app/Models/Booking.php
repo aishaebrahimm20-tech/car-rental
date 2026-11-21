@@ -31,17 +31,17 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
-            'start_date'     => 'date',
-            'end_date'       => 'date',
-            'days'           => 'integer',
-            'daily_rate'     => 'decimal:2',
-            'total_amount'   => 'decimal:2',
-            'status'         => BookingStatus::class,
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'days' => 'integer',
+            'daily_rate' => 'decimal:2',
+            'total_amount' => 'decimal:2',
+            'status' => BookingStatus::class,
             'pickup_mileage' => 'integer',
             'return_mileage' => 'integer',
-            'picked_up_at'   => 'datetime',
-            'returned_at'    => 'datetime',
-            'cancelled_at'   => 'datetime',
+            'picked_up_at' => 'datetime',
+            'returned_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 

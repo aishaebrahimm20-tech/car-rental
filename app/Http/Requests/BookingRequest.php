@@ -23,10 +23,10 @@ class BookingRequest extends FormRequest
     {
         return [
             'customer_id' => ['required', Rule::exists('customers', 'id')->whereNull('deleted_at')],
-            'car_id'      => ['required', Rule::exists('cars', 'id')->whereNull('deleted_at')],
-            'start_date'  => ['required', 'date', 'after_or_equal:today'],
-            'end_date'    => ['required', 'date', 'after:start_date'],
-            'notes'       => ['nullable', 'string', 'max:1000'],
+            'car_id' => ['required', Rule::exists('cars', 'id')->whereNull('deleted_at')],
+            'start_date' => ['required', 'date', 'after_or_equal:today'],
+            'end_date' => ['required', 'date', 'after:start_date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -41,15 +41,15 @@ class BookingRequest extends FormRequest
                 }
 
                 $customer = Customer::find($this->customer_id);
-                $car      = Car::find($this->car_id);
-                $start    = Carbon::parse($this->start_date);
-                $end      = Carbon::parse($this->end_date);
+                $car = Car::find($this->car_id);
+                $start = Carbon::parse($this->start_date);
+                $end = Carbon::parse($this->end_date);
 
                 // 1) رخصة العميل لازم تبقى صالحة لآخر يوم في الحجز
                 if ($customer->driving_license_expiry->lt($end)) {
                     $validator->errors()->add(
                         'customer_id',
-                        'رخصة قيادة العميل تنتهي بتاريخ ' . $customer->driving_license_expiry->format('Y-m-d') . '، أي قبل نهاية الحجز.'
+                        'رخصة قيادة العميل تنتهي بتاريخ '.$customer->driving_license_expiry->format('Y-m-d').'، أي قبل نهاية الحجز.'
                     );
                 }
 
@@ -69,12 +69,12 @@ class BookingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'required'                  => 'حقل :attribute مطلوب.',
-            'exists'                    => ':attribute غير موجود.',
-            'date'                      => 'حقل :attribute يجب أن يكون تاريخًا صحيحًا.',
-            'max'                       => 'حقل :attribute يجب ألا يتجاوز :max حرفًا.',
+            'required' => 'حقل :attribute مطلوب.',
+            'exists' => ':attribute غير موجود.',
+            'date' => 'حقل :attribute يجب أن يكون تاريخًا صحيحًا.',
+            'max' => 'حقل :attribute يجب ألا يتجاوز :max حرفًا.',
             'start_date.after_or_equal' => 'تاريخ الاستلام لا يمكن أن يكون في الماضي.',
-            'end_date.after'            => 'تاريخ الإرجاع يجب أن يكون بعد تاريخ الاستلام.',
+            'end_date.after' => 'تاريخ الإرجاع يجب أن يكون بعد تاريخ الاستلام.',
         ];
     }
 
@@ -82,10 +82,10 @@ class BookingRequest extends FormRequest
     {
         return [
             'customer_id' => 'العميل',
-            'car_id'      => 'السيارة',
-            'start_date'  => 'تاريخ الاستلام',
-            'end_date'    => 'تاريخ الإرجاع',
-            'notes'       => 'الملاحظات',
+            'car_id' => 'السيارة',
+            'start_date' => 'تاريخ الاستلام',
+            'end_date' => 'تاريخ الإرجاع',
+            'notes' => 'الملاحظات',
         ];
     }
 }

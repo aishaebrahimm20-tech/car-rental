@@ -14,8 +14,8 @@ uses(RefreshDatabase::class);
 
 // بيانات جاهزة قبل كل اختبار
 beforeEach(function () {
-    $this->admin    = User::factory()->create(['role' => UserRole::Admin, 'is_active' => true]);
-    $this->car      = Car::factory()->create(['status' => CarStatus::Available, 'daily_rate' => 100]);
+    $this->admin = User::factory()->create(['role' => UserRole::Admin, 'is_active' => true]);
+    $this->car = Car::factory()->create(['status' => CarStatus::Available, 'daily_rate' => 100]);
     $this->customer = Customer::factory()->create(['driving_license_expiry' => today()->addYear()]);
 });
 
@@ -24,9 +24,9 @@ function bookingData(array $overrides = []): array
 {
     return array_merge([
         'customer_id' => test()->customer->id,
-        'car_id'      => test()->car->id,
-        'start_date'  => today()->toDateString(),
-        'end_date'    => today()->addDays(3)->toDateString(),
+        'car_id' => test()->car->id,
+        'start_date' => today()->toDateString(),
+        'end_date' => today()->addDays(3)->toDateString(),
     ], $overrides);
 }
 
@@ -50,7 +50,7 @@ it('يرفض حجز سيارة محجوزة في نفس الفترة', function 
     $this->actingAs($this->admin)
         ->post('/bookings', bookingData([
             'start_date' => today()->addDay()->toDateString(),
-            'end_date'   => today()->addDays(5)->toDateString(),
+            'end_date' => today()->addDays(5)->toDateString(),
         ]))
         ->assertSessionHasErrors('car_id');
 
@@ -63,7 +63,7 @@ it('يسمح بحجز يبدأ يوم انتهاء الحجز السابق', fun
     $this->actingAs($this->admin)
         ->post('/bookings', bookingData([
             'start_date' => today()->addDays(3)->toDateString(),
-            'end_date'   => today()->addDays(5)->toDateString(),
+            'end_date' => today()->addDays(5)->toDateString(),
         ]))
         ->assertSessionHasNoErrors();
 
@@ -84,8 +84,8 @@ it('يرفض دفعة أكبر من المبلغ المتبقي', function () {
 
     $this->actingAs($this->admin)
         ->post("/bookings/{$booking->id}/payments", [
-            'amount'  => 500,
-            'method'  => 'cash',
+            'amount' => 500,
+            'method' => 'cash',
             'paid_at' => today()->toDateString(),
         ])
         ->assertSessionHasErrors('amount');
@@ -98,8 +98,8 @@ it('يمنع إلغاء حجز عليه دفعات', function () {
     $booking = Booking::first();
 
     $this->actingAs($this->admin)->post("/bookings/{$booking->id}/payments", [
-        'amount'  => 100,
-        'method'  => 'cash',
+        'amount' => 100,
+        'method' => 'cash',
         'paid_at' => today()->toDateString(),
     ]);
 

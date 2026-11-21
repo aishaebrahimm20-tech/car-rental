@@ -25,21 +25,21 @@ class BookingController extends Controller
             ->withSum('payments', 'amount')   // مجموع المدفوع لكل حجز (باستعلام واحد)
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
-                    $q->whereHas('customer', fn($c) => $c->where('full_name', 'like', "%{$search}%")
+                    $q->whereHas('customer', fn ($c) => $c->where('full_name', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%"))
-                        ->orWhereHas('car', fn($c) => $c->where('plate_number', 'like', "%{$search}%"));
+                        ->orWhereHas('car', fn ($c) => $c->where('plate_number', 'like', "%{$search}%"));
                 });
             })
-            ->when($selectedStatus, fn($query, $status) => $query->where('status', $status))
+            ->when($selectedStatus, fn ($query, $status) => $query->where('status', $status))
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
         return view('bookings.index', [
-            'bookings'       => $bookings,
-            'search'         => $search,
+            'bookings' => $bookings,
+            'search' => $search,
             'selectedStatus' => $selectedStatus,
-            'statuses'       => BookingStatus::cases(),
+            'statuses' => BookingStatus::cases(),
         ]);
     }
 
@@ -48,7 +48,7 @@ class BookingController extends Controller
     {
         return view('bookings.create', [
             'customers' => Customer::orderBy('full_name')->get(),
-            'cars'      => Car::where('status', '!=', CarStatus::Maintenance)
+            'cars' => Car::where('status', '!=', CarStatus::Maintenance)
                 ->orderBy('brand')->orderBy('model')->get(),
         ]);
     }
@@ -62,7 +62,7 @@ class BookingController extends Controller
             $car = Car::lockForUpdate()->findOrFail($data['car_id']);
 
             $start = Carbon::parse($data['start_date']);
-            $end   = Carbon::parse($data['end_date']);
+            $end = Carbon::parse($data['end_date']);
 
             if (Booking::overlapping($car->id, $start, $end)->exists()) {
                 throw ValidationException::withMessages([
@@ -73,23 +73,23 @@ class BookingController extends Controller
             $days = (int) $start->diffInDays($end);
 
             return Booking::create([
-                'customer_id'  => $data['customer_id'],
-                'car_id'       => $car->id,
-                'user_id'      => $request->user()->id,
-                'start_date'   => $start,
-                'end_date'     => $end,
-                'days'         => $days,
-                'daily_rate'   => $car->daily_rate,
+                'customer_id' => $data['customer_id'],
+                'car_id' => $car->id,
+                'user_id' => $request->user()->id,
+                'start_date' => $start,
+                'end_date' => $end,
+                'days' => $days,
+                'daily_rate' => $car->daily_rate,
                 'total_amount' => $days * $car->daily_rate,
-                'status'       => BookingStatus::Confirmed,
-                'notes'        => $data['notes'] ?? null,
+                'status' => BookingStatus::Confirmed,
+                'notes' => $data['notes'] ?? null,
             ]);
         });
 
         // بعد الحفظ نمشوا لصفحة تفاصيل الحجز
         return redirect()
             ->route('bookings.show', $booking)
-            ->with('success', 'تم إنشاء الحجز رقم ' . $booking->id . ' بنجاح.');
+            ->with('success', 'تم إنشاء الحجز رقم '.$booking->id.' بنجاح.');
     }
 
     // صفحة تفاصيل الحجز
@@ -108,11 +108,11 @@ class BookingController extends Controller
         }
 
         $request->validate([
-            'pickup_mileage' => ['required', 'integer', 'min:' . $booking->car->mileage],
+            'pickup_mileage' => ['required', 'integer', 'min:'.$booking->car->mileage],
         ], [
             'pickup_mileage.required' => 'قراءة العداد عند التسليم مطلوبة.',
-            'pickup_mileage.integer'  => 'قراءة العداد يجب أن تكون رقمًا صحيحًا.',
-            'pickup_mileage.min'      => 'قراءة العداد لا يمكن أن تكون أقل من القراءة الحالية (:min كم).',
+            'pickup_mileage.integer' => 'قراءة العداد يجب أن تكون رقمًا صحيحًا.',
+            'pickup_mileage.min' => 'قراءة العداد لا يمكن أن تكون أقل من القراءة الحالية (:min كم).',
         ]);
 
         DB::transaction(function () use ($request, $booking) {
@@ -133,13 +133,13 @@ class BookingController extends Controller
             $mileage = $request->integer('pickup_mileage');
 
             $booking->update([
-                'status'         => BookingStatus::Active,
+                'status' => BookingStatus::Active,
                 'pickup_mileage' => $mileage,
-                'picked_up_at'   => now(),
+                'picked_up_at' => now(),
             ]);
 
             $car->update([
-                'status'  => CarStatus::Rented,
+                'status' => CarStatus::Rented,
                 'mileage' => $mileage,
             ]);
         });
@@ -157,11 +157,11 @@ class BookingController extends Controller
         }
 
         $request->validate([
-            'return_mileage' => ['required', 'integer', 'min:' . $booking->pickup_mileage],
+            'return_mileage' => ['required', 'integer', 'min:'.$booking->pickup_mileage],
         ], [
             'return_mileage.required' => 'قراءة العداد عند الاستلام مطلوبة.',
-            'return_mileage.integer'  => 'قراءة العداد يجب أن تكون رقمًا صحيحًا.',
-            'return_mileage.min'      => 'قراءة العداد لا يمكن أن تكون أقل من قراءة التسليم (:min كم).',
+            'return_mileage.integer' => 'قراءة العداد يجب أن تكون رقمًا صحيحًا.',
+            'return_mileage.min' => 'قراءة العداد لا يمكن أن تكون أقل من قراءة التسليم (:min كم).',
         ]);
 
         $lateDays = $booking->lateDays();
@@ -170,18 +170,18 @@ class BookingController extends Controller
             $car = Car::lockForUpdate()->findOrFail($booking->car_id);
 
             $mileage = $request->integer('return_mileage');
-            $days    = $booking->days + $lateDays;   // أيام التأخير تنحسب بنفس سعر اليوم
+            $days = $booking->days + $lateDays;   // أيام التأخير تنحسب بنفس سعر اليوم
 
             $booking->update([
-                'status'         => BookingStatus::Completed,
+                'status' => BookingStatus::Completed,
                 'return_mileage' => $mileage,
-                'returned_at'    => now(),
-                'days'           => $days,
-                'total_amount'   => $days * $booking->daily_rate,
+                'returned_at' => now(),
+                'days' => $days,
+                'total_amount' => $days * $booking->daily_rate,
             ]);
 
             $car->update([
-                'status'  => CarStatus::Available,
+                'status' => CarStatus::Available,
                 'mileage' => $mileage,
             ]);
         });
@@ -207,7 +207,7 @@ class BookingController extends Controller
         }
 
         $booking->update([
-            'status'       => BookingStatus::Cancelled,
+            'status' => BookingStatus::Cancelled,
             'cancelled_at' => now(),
         ]);
 

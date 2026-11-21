@@ -25,8 +25,8 @@ class BookingContractController extends Controller
 
         return view('bookings.contract', [
             'booking' => $booking,
-            'terms'   => $terms,
-            'number'  => str_pad($booking->id, 6, '0', STR_PAD_LEFT),  // مثال: 000001
+            'terms' => $terms,
+            'number' => str_pad($booking->id, 6, '0', STR_PAD_LEFT),  // مثال: 000001
         ]);
     }
 }

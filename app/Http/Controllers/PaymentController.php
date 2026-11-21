@@ -16,13 +16,13 @@ class PaymentController extends Controller
     {
         $request->validate([
             'from' => ['nullable', 'date'],
-            'to'   => ['nullable', 'date', 'after_or_equal:from'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
         ], [
             'to.after_or_equal' => 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.',
         ]);
 
         $from = $request->query('from', now()->startOfMonth()->toDateString());
-        $to   = $request->query('to', now()->toDateString());
+        $to = $request->query('to', now()->toDateString());
 
         $query = Payment::whereBetween('paid_at', [$from, $to]);
 
@@ -30,11 +30,12 @@ class PaymentController extends Controller
             'payments' => (clone $query)->with(['booking.customer', 'user'])
                 ->latest('paid_at')->latest('id')
                 ->paginate(20)->withQueryString(),
-            'total'    => (clone $query)->sum('amount'),
-            'from'     => $from,
-            'to'       => $to,
+            'total' => (clone $query)->sum('amount'),
+            'from' => $from,
+            'to' => $to,
         ]);
     }
+
     // تسجيل دفعة جديدة لحجز
     public function store(Request $request, Booking $booking)
     {
@@ -49,21 +50,21 @@ class PaymentController extends Controller
         }
 
         $data = $request->validate([
-            'amount'  => ['required', 'numeric', 'min:0.01', 'max:' . $remaining],
-            'method'  => ['required', Rule::enum(PaymentMethod::class)],
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:'.$remaining],
+            'method' => ['required', Rule::enum(PaymentMethod::class)],
             'paid_at' => ['required', 'date', 'before_or_equal:today'],
-            'notes'   => ['nullable', 'string', 'max:500'],
+            'notes' => ['nullable', 'string', 'max:500'],
         ], [
-            'amount.required'        => 'المبلغ مطلوب.',
-            'amount.numeric'         => 'المبلغ يجب أن يكون رقمًا.',
-            'amount.min'             => 'المبلغ يجب أن يكون أكبر من صفر.',
-            'amount.max'             => 'المبلغ أكبر من المتبقي (:max).',
-            'method.required'        => 'طريقة الدفع مطلوبة.',
-            'method.enum'            => 'طريقة الدفع غير صحيحة.',
-            'paid_at.required'       => 'تاريخ الدفع مطلوب.',
-            'paid_at.date'           => 'تاريخ الدفع غير صحيح.',
+            'amount.required' => 'المبلغ مطلوب.',
+            'amount.numeric' => 'المبلغ يجب أن يكون رقمًا.',
+            'amount.min' => 'المبلغ يجب أن يكون أكبر من صفر.',
+            'amount.max' => 'المبلغ أكبر من المتبقي (:max).',
+            'method.required' => 'طريقة الدفع مطلوبة.',
+            'method.enum' => 'طريقة الدفع غير صحيحة.',
+            'paid_at.required' => 'تاريخ الدفع مطلوب.',
+            'paid_at.date' => 'تاريخ الدفع غير صحيح.',
             'paid_at.before_or_equal' => 'تاريخ الدفع لا يمكن أن يكون في المستقبل.',
-            'notes.max'              => 'الملاحظات يجب ألا تتجاوز 500 حرف.',
+            'notes.max' => 'الملاحظات يجب ألا تتجاوز 500 حرف.',
         ]);
 
         $booking->payments()->create([

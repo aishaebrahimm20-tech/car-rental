@@ -20,13 +20,13 @@ class UserRequest extends FormRequest
         $user = $this->route('user');
 
         return [
-            'name'      => ['required', 'string', 'max:100'],
-            'email'     => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user)],
-            'role'      => ['required', Rule::enum(UserRole::class)],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user)],
+            'role' => ['required', Rule::enum(UserRole::class)],
             'is_active' => ['required', 'boolean'],
 
             // كلمة المرور: إجبارية في الإضافة، واختيارية في التعديل
-            'password'  => [
+            'password' => [
                 $user ? 'nullable' : 'required',
                 'string',
                 'min:8',
@@ -40,15 +40,15 @@ class UserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'required'        => 'حقل :attribute مطلوب.',
-            'string'          => 'حقل :attribute يجب أن يكون نصًا.',
-            'max'             => 'حقل :attribute يجب ألا يتجاوز :max حرفًا.',
-            'email'           => 'حقل :attribute يجب أن يكون بريدًا إلكترونيًا صحيحًا.',
-            'unique'          => ':attribute مسجّل مسبقًا لمستخدم آخر.',
-            'enum'            => 'قيمة :attribute غير صحيحة.',
-            'boolean'         => 'قيمة :attribute غير صحيحة.',
-            'password.min'       => 'كلمة المرور يجب ألا تقل عن 8 أحرف.',
-            'password.regex'     => 'كلمة المرور يجب أن تحتوي على حروف وأرقام.',
+            'required' => 'حقل :attribute مطلوب.',
+            'string' => 'حقل :attribute يجب أن يكون نصًا.',
+            'max' => 'حقل :attribute يجب ألا يتجاوز :max حرفًا.',
+            'email' => 'حقل :attribute يجب أن يكون بريدًا إلكترونيًا صحيحًا.',
+            'unique' => ':attribute مسجّل مسبقًا لمستخدم آخر.',
+            'enum' => 'قيمة :attribute غير صحيحة.',
+            'boolean' => 'قيمة :attribute غير صحيحة.',
+            'password.min' => 'كلمة المرور يجب ألا تقل عن 8 أحرف.',
+            'password.regex' => 'كلمة المرور يجب أن تحتوي على حروف وأرقام.',
             'password.confirmed' => 'تأكيد كلمة المرور غير مطابق.',
         ];
     }
@@ -56,11 +56,11 @@ class UserRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name'      => 'الاسم',
-            'email'     => 'البريد الإلكتروني',
-            'role'      => 'الدور',
+            'name' => 'الاسم',
+            'email' => 'البريد الإلكتروني',
+            'role' => 'الدور',
             'is_active' => 'الحالة',
-            'password'  => 'كلمة المرور',
+            'password' => 'كلمة المرور',
         ];
     }
 }

@@ -20,7 +20,7 @@ class UserController extends Controller
     public function create()
     {
         return view('users.create', [
-            'user'  => new User(['role' => UserRole::Employee, 'is_active' => true]),
+            'user' => new User(['role' => UserRole::Employee, 'is_active' => true]),
             'roles' => UserRole::cases(),
         ]);
     }
@@ -39,7 +39,7 @@ class UserController extends Controller
     public function edit(User $user)
     {
         return view('users.edit', [
-            'user'  => $user,
+            'user' => $user,
             'roles' => UserRole::cases(),
         ]);
     }
