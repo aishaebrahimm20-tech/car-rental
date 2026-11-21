@@ -14,7 +14,8 @@
         <div class="container-fluid">
             {{-- زر القائمة: يظهر في الشاشات الصغيرة فقط --}}
             <button class="btn btn-outline-light d-lg-none" type="button"
-                    data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+                    data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                    aria-label="فتح القائمة" aria-controls="sidebar">
                 <i class="bi bi-list"></i>
             </button>
 
@@ -63,7 +64,7 @@
 
                     <div class="offcanvas-header border-bottom">
                         <h5 class="offcanvas-title">القائمة</h5>
-                        <button type="button" class="btn-close"
+                        <button type="button" class="btn-close" aria-label="إغلاق"
                                 data-bs-dismiss="offcanvas" data-bs-target="#sidebar"></button>
                     </div>
 
@@ -112,20 +113,20 @@
 
             {{-- ===== محتوى الصفحة ===== --}}
             <main class="col-lg-10 py-4 px-4">
-                                {{-- رسالة النجاح (تظهر مرة وحدة بعد الحفظ) --}}
+                {{-- رسالة النجاح (تظهر مرة وحدة بعد الحفظ) --}}
                 @if (session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         <i class="bi bi-check-circle-fill me-2"></i>
                         {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" aria-label="إغلاق" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
-                                {{-- رسالة الخطأ --}}
+                {{-- رسالة الخطأ --}}
                 @if (session('error'))
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>
                         {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" aria-label="إغلاق" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
                 @yield('content')

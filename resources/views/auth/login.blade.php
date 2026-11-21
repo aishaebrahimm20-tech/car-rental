@@ -8,7 +8,7 @@
 </head>
 <body class="bg-body-tertiary">
 
-    <div class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+        <main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
         <div class="card border-0 shadow-sm w-100" style="max-width: 420px;">
             <div class="card-body p-4 p-md-5">
 
@@ -56,7 +56,7 @@
 
             </div>
         </div>
-    </div>
+        </main>
 
 </body>
 </html>

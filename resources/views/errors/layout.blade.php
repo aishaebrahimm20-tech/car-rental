@@ -7,7 +7,7 @@
     @vite(['resources/css/app.css'])
 </head>
 <body class="bg-body-tertiary">
-    <div class="min-vh-100 d-flex align-items-center justify-content-center p-3 text-center">
+        <main class="min-vh-100 d-flex align-items-center justify-content-center p-3 text-center">
         <div>
             <div class="display-1 fw-bold text-primary">@yield('code')</div>
             <h1 class="h4 mt-3">@yield('title')</h1>
@@ -16,6 +16,6 @@
                 <i class="bi bi-house"></i> العودة للرئيسية
             </a>
         </div>
-    </div>
+        </main>
 </body>
 </html>

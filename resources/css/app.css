@@ -18,3 +18,8 @@ input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
     display: none;
 }
+
+/* لون الشريط العلوي أغمق شوية: باش النص الأبيض يكون واضح (تباين 6:1 بدل 4.3:1) ♿ */
+.navbar.bg-primary {
+    background-color: #0a58ca !important;
+}
