@@ -59,23 +59,29 @@
         <label for="mileage" class="form-label">عداد الكيلومترات <span class="text-danger">*</span></label>
         <div class="input-group has-validation">
             <input type="number" id="mileage" name="mileage" value="{{ old('mileage', $car->mileage) }}"
-                   class="form-control @error('mileage') is-invalid @enderror">
+                class="form-control @error('mileage') is-invalid @enderror">
             <span class="input-group-text">كم</span>
             @error('mileage') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
     </div>
-
-    {{-- الحالة --}}
+        {{-- الحالة --}}
     <div class="col-md-4">
         <label for="status" class="form-label">الحالة <span class="text-danger">*</span></label>
-        <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-            @foreach ($statuses as $status)
-                <option value="{{ $status->value }}" @selected(old('status', $car->status?->value) === $status->value)>
-                    {{ $status->label() }}
-                </option>
-            @endforeach
-        </select>
-        @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        @if ($car->status === \App\Enums\CarStatus::Rented)
+            {{-- السيارة مع عميل: الحالة ما تتبدلش من هني --}}
+            <input type="hidden" name="status" value="{{ \App\Enums\CarStatus::Rented->value }}">
+            <input type="text" id="status" class="form-control" value="مؤجرة (تتغير عند استلام السيارة)" disabled>
+        @else
+            <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
+                @foreach ($statuses as $status)
+                    @continue($status === \App\Enums\CarStatus::Rented)
+                    <option value="{{ $status->value }}" @selected(old('status', $car->status?->value) === $status->value)>
+                        {{ $status->label() }}
+                    </option>
+                @endforeach
+            </select>
+        @endif
+        @error('status') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
     </div>
 
     {{-- الملاحظات --}}

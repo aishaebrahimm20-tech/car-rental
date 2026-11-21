@@ -29,12 +29,18 @@
                         @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
-                    {{-- كلمة المرور --}}
+                                        {{-- كلمة المرور --}}
                     <div class="mb-3">
                         <label for="password" class="form-label">كلمة المرور</label>
-                        <input type="password" id="password" name="password" dir="ltr"
-                               class="form-control @error('password') is-invalid @enderror">
-                        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="input-group has-validation">
+                            <input type="password" id="password" name="password" dir="ltr"
+                                class="form-control @error('password') is-invalid @enderror">
+                            <button type="button" class="btn btn-outline-secondary"
+                                    data-toggle-password="password" aria-label="إظهار كلمة المرور">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
                     </div>
 
                     {{-- تذكرني --}}

@@ -194,11 +194,16 @@ class BookingController extends Controller
         return redirect()->route('bookings.show', $booking)->with('success', $message);
     }
 
-    // إلغاء الحجز (مسموح قبل التسليم بس)
+    // إلغاء الحجز (مسموح قبل التسليم بس، ومن غير دفعات)
     public function cancel(Booking $booking)
     {
         if (! $booking->isConfirmed()) {
             return back()->with('error', 'يمكن إلغاء الحجوزات المؤكدة فقط، قبل تسليم السيارة.');
+        }
+
+        // ما نلغوش حجز عليه دفعات (لازم ترجع الفلوس للعميل أولًا)
+        if ($booking->paidAmount() > 0) {
+            return back()->with('error', 'لا يمكن إلغاء حجز عليه دفعات. يجب حذف الدفعات أولًا (إرجاع المبلغ للعميل).');
         }
 
         $booking->update([

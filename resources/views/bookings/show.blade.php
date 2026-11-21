@@ -115,15 +115,20 @@
                         @endif
 
                         <hr>
-
-                        <form method="POST" action="{{ route('bookings.cancel', $booking) }}"
-                              onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الحجز؟');">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger w-100">
-                                <i class="bi bi-x-circle"></i> إلغاء الحجز
-                            </button>
-                        </form>
-
+                        @if ($booking->paidAmount() > 0)
+                            <div class="alert alert-warning small mb-0">
+                                <i class="bi bi-info-circle"></i>
+                                لا يمكن إلغاء الحجز لوجود دفعات مسجّلة. لإلغائه، يجب على المدير حذف الدفعات (إرجاع المبلغ للعميل) أولًا.
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('bookings.cancel', $booking) }}"
+                                onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الحجز؟');">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-x-circle"></i> إلغاء الحجز
+                                </button>
+                            </form>
+                        @endif
                     {{-- جارٍ: استلام السيارة --}}
                     @elseif ($booking->isActive())
                         @if ($booking->lateDays() > 0)

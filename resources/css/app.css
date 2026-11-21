@@ -11,4 +11,10 @@
 /* نخلي Bootstrap يستخدم خط Cairo في كل المنظومة */
 :root {
     --bs-body-font-family: 'Cairo', sans-serif;
+
+}
+/* نخفوا عين Edge، ونستخدموا زرنا الخاص */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
 }

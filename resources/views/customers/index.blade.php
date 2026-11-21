@@ -61,9 +61,9 @@
                             <td>
                                 <div dir="ltr" class="text-end small">{{ $customer->driving_license_number }}</div>
                                 @if ($customer->licenseIsExpired())
-                                    <span class="badge text-bg-danger">منتهية {{ $customer->driving_license_expiry->format('Y-m-d') }}</span>
+                                    <span class="badge text-bg-danger">منتهية <span dir="ltr">{{ $customer->driving_license_expiry->format('Y-m-d') }}</span></span>
                                 @else
-                                    <span class="badge text-bg-success">صالحة حتى {{ $customer->driving_license_expiry->format('Y-m-d') }}</span>
+                                    <span class="badge text-bg-success">صالحة حتى <span dir="ltr">{{ $customer->driving_license_expiry->format('Y-m-d') }}</span></span>
                                 @endif
                             </td>
                             <td>{{ $customer->address ?? '—' }}</td>

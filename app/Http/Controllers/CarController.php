@@ -7,6 +7,8 @@ use App\Http\Requests\CarRequest;
 use App\Models\Car;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use App\Enums\BookingStatus;
+use App\Models\Booking;
 
 class CarController extends Controller
 {
@@ -79,6 +81,10 @@ class CarController extends Controller
     public function destroy(Car $car)
     {
         Gate::authorize('admin'); // الحذف للمدير بس
+        // ما نحذفوش سيارة عندها حجوزات مؤكدة أو جارية
+        if (Booking::where('car_id', $car->id)->whereIn('status', BookingStatus::occupying())->exists()) {
+            return back()->with('error', 'لا يمكن حذف سيارة لديها حجوزات مؤكدة أو جارية.');
+        }
         $car->delete();
 
         return redirect()

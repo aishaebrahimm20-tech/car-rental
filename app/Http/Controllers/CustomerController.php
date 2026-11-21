@@ -6,6 +6,8 @@ use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;   // ← جديد (1)
+use App\Enums\BookingStatus;
+use App\Models\Booking;
 
 class CustomerController extends Controller
 {
@@ -71,6 +73,10 @@ class CustomerController extends Controller
     {
         Gate::authorize('admin');   // ← جديد (2): الحذف للمدير بس
 
+        // ما نحذفوش عميل عنده حجوزات مؤكدة أو جارية
+        if (Booking::where('customer_id', $customer->id)->whereIn('status', BookingStatus::occupying())->exists()) {
+            return back()->with('error', 'لا يمكن حذف عميل لديه حجوزات مؤكدة أو جارية.');
+        }
         $customer->delete();
 
         return redirect()
