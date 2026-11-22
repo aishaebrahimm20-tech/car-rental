@@ -19,7 +19,7 @@
                            placeholder="ابحث باسم العميل أو هاتفه أو رقم لوحة السيارة...">
                 </div>
                 <div class="col-md-3">
-                    <select name="status" class="form-select" aria-label="تصفية حسب الحالة">
+                    <select name="status" class="form-select" aria-label="تصفية حسب الحالة" onchange="this.form.submit()">
                         <option value="">كل الحالات</option>
                         @foreach ($statuses as $status)
                             <option value="{{ $status->value }}" @selected($selectedStatus === $status->value)>
