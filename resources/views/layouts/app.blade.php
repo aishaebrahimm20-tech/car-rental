@@ -19,9 +19,14 @@
                 <i class="bi bi-list"></i>
             </button>
 
-            <a class="navbar-brand fw-bold" href="{{ route('dashboard') }}">
-                <i class="bi bi-car-front-fill"></i>
-                {{ config('app.name') }}
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ route('dashboard') }}">
+                @if (config('company.logo'))
+                    <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
+                         class="bg-white rounded p-1" style="height: 34px; max-width: 90px; object-fit: contain;">
+                @else
+                    <i class="bi bi-car-front-fill"></i>
+                @endif
+                {{ config('company.name') }}
             </a>
 
                 <div class="d-flex align-items-center gap-3">
@@ -104,6 +109,10 @@
                             <a href="{{ route('users.index') }}"
                                 class="nav-link {{ request()->routeIs('users.*') ? 'active' : 'link-body-emphasis' }}">
                                     <i class="bi bi-person-gear me-2"></i> المستخدمون
+                            </a>
+                            <a href="{{ route('settings.edit') }}"
+                                class="nav-link {{ request()->routeIs('settings.*') ? 'active' : 'link-body-emphasis' }}">
+                                    <i class="bi bi-gear me-2"></i> الإعدادات
                             </a>
                             @endcan
                         </nav>

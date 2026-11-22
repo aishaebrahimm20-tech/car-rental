@@ -13,8 +13,13 @@
             <div class="card-body p-4 p-md-5">
 
                 <div class="text-center mb-4">
-                    <i class="bi bi-car-front-fill text-primary" style="font-size: 3rem;"></i>
-                    <h1 class="h4 fw-bold mt-2">{{ config('app.name') }}</h1>
+                    @if (config('company.logo'))
+                        <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
+                             style="max-height: 80px; max-width: 200px; object-fit: contain;">
+                    @else
+                        <i class="bi bi-car-front-fill text-primary" style="font-size: 3rem;"></i>
+                    @endif
+                    <h1 class="h4 fw-bold mt-2">{{ config('company.name') }}</h1>
                     <p class="text-muted mb-0">سجّل الدخول للمتابعة</p>
                 </div>
 

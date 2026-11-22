@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use Illuminate\Support\Facades\Storage;
 
 class BookingContractController extends Controller
 {
@@ -18,10 +17,8 @@ class BookingContractController extends Controller
 
         $booking->load(['customer', 'car', 'user', 'payments']);
 
-        // شروط خاصة بالزبون (لو موجودة)، وإلا الشروط الافتراضية
-        $terms = Storage::exists('contract-terms.txt')
-            ? array_values(array_filter(array_map('trim', explode("\n", Storage::get('contract-terms.txt')))))
-            : config('company.contract_terms');
+        // بنود العقد: من صفحة الإعدادات، أو الافتراضية
+        $terms = config('company.contract_terms');
 
         return view('bookings.contract', [
             'booking' => $booking,

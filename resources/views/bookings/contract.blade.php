@@ -98,7 +98,12 @@
 
         {{-- ===== الترويسة ===== --}}
         <div class="doc-head">
-            <div>
+            <div class="d-flex align-items-center gap-3">
+                @if (config('company.logo'))
+                    <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
+                         style="height: 60px; max-width: 120px; object-fit: contain;">
+                @endif
+                <div>
                 <div class="company">{{ config('company.name') }}</div>
                 @if (config('company.address'))
                     <div class="muted">{{ config('company.address') }}</div>
@@ -106,6 +111,7 @@
                 @if (config('company.phone'))
                     <div class="muted">هاتف: <span dir="ltr">{{ config('company.phone') }}</span></div>
                 @endif
+                </div>
             </div>
             <div class="title">
                 عقد تأجير سيارة
