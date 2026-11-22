@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 // قواعد التحقق من بيانات العميل (للإضافة والتعديل)
 class CustomerRequest extends FormRequest
@@ -28,6 +30,8 @@ class CustomerRequest extends FormRequest
                 'nullable',
                 'required_without:passport_number',
                 'digits:12',
+                // الخانة الأولى: 1 للذكر أو 2 للأنثى
+                'regex:/^[12]/',
                 Rule::unique('customers', 'national_id')->ignore($customer),
             ],
             'passport_number' => [
@@ -54,6 +58,41 @@ class CustomerRequest extends FormRequest
         ];
     }
 
+    /**
+     * فحص ذكي خاص بليبيا 🇱🇾
+     * تركيبة الرقم الوطني (12 خانة): [الجنس 1 خانة][سنة الميلاد 4 خانات][7 خانات]
+     * مثال: 1 1990 0123456 ← ذكر من مواليد 1990
+     * فلو الموظف كتب تاريخ ميلاد، لازم سنته تطابق السنة اللي في الرقم الوطني.
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                // لو فيه خطأ أصلًا في الرقم أو التاريخ، ما نزيدوش رسائل
+                if ($validator->errors()->hasAny(['national_id', 'date_of_birth'])) {
+                    return;
+                }
+
+                $nationalId = $this->input('national_id');
+                $birthDate = $this->input('date_of_birth');
+
+                if (! $nationalId || ! $birthDate) {
+                    return;
+                }
+
+                $yearInId = (int) substr($nationalId, 1, 4);
+                $birthYear = Carbon::parse($birthDate)->year;
+
+                if ($yearInId !== $birthYear) {
+                    $validator->errors()->add(
+                        'date_of_birth',
+                        "سنة الميلاد ({$birthYear}) لا تطابق السنة في الرقم الوطني ({$yearInId}). راجع الرقم أو التاريخ."
+                    );
+                }
+            },
+        ];
+    }
+
     public function messages(): array
     {
         return [
@@ -69,6 +108,7 @@ class CustomerRequest extends FormRequest
             'national_id.required_without' => 'يجب إدخال الرقم الوطني أو رقم جواز السفر.',
             'passport_number.required_without' => 'يجب إدخال الرقم الوطني أو رقم جواز السفر.',
             'date_of_birth.before_or_equal' => 'يجب ألا يقل عمر العميل عن 18 سنة.',
+            'national_id.regex' => 'الرقم الوطني يجب أن يبدأ بـ 1 (ذكر) أو 2 (أنثى).',
         ];
     }
 

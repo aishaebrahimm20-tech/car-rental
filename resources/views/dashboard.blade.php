@@ -47,6 +47,28 @@
         </div>
     @endif
 
+    {{-- ===== تنبيه: عملاء ما جوش يستلموا السيارة في موعدهم ===== --}}
+    @if ($noShows->isNotEmpty())
+        <div class="alert alert-warning mt-4 mb-0">
+            <div class="fw-bold mb-2">
+                <i class="bi bi-clock-history"></i>
+                حجوزات فات موعد استلامها ({{ $noShows->count() }})
+            </div>
+            <ul class="mb-2">
+                @foreach ($noShows as $booking)
+                    <li>
+                        <a href="{{ route('bookings.show', $booking) }}" class="alert-link">#{{ $booking->id }}</a>
+                        — {{ $booking->customer->full_name }}
+                        (<span dir="ltr">{{ $booking->customer->phone }}</span>)
+                        — {{ $booking->car->brand }} {{ $booking->car->model }}
+                        — كان الموعد <span dir="ltr">{{ $booking->start_date->format('Y-m-d') }}</span>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="small">اتصل بالعميل، أو ألغِ الحجز لتصبح السيارة متاحة لغيره.</div>
+        </div>
+    @endif
+
     {{-- ===== مهام اليوم ===== --}}
     @php
         $lists = [

@@ -48,6 +48,13 @@ class DashboardController extends Controller
                 ->whereDate('end_date', '<', today())
                 ->orderBy('end_date')
                 ->get(),
+
+            // حجوزات فات موعد استلامها والعميل ما جاش (No-show) ⏰
+            'noShows' => Booking::with(['customer', 'car'])
+                ->where('status', BookingStatus::Confirmed->value)
+                ->whereDate('start_date', '<', today())
+                ->orderBy('start_date')
+                ->get(),
         ]);
     }
 }
