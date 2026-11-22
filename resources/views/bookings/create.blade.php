@@ -65,6 +65,19 @@
                         @error('end_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
+                    {{-- التأمين (العربون المسترد) --}}
+                    <div class="col-md-6">
+                        <label for="deposit_amount" class="form-label">مبلغ التأمين (يُسترجع)</label>
+                        <div class="input-group has-validation">
+                            <input type="number" id="deposit_amount" name="deposit_amount" min="0" step="0.01"
+                                   value="{{ old('deposit_amount', 0) }}"
+                                   class="form-control @error('deposit_amount') is-invalid @enderror">
+                            <span class="input-group-text">{{ config('company.currency') }}</span>
+                            @error('deposit_amount') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="form-text">يدفعه العميل عند الاستلام، ويُرجع له عند إرجاع السيارة سليمة. اتركه 0 لو بدون تأمين.</div>
+                    </div>
+
                     {{-- ملخص المبلغ (يتحسب مباشرة) --}}
                     <div class="col-12">
                         <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">

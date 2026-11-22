@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * بيانات عرض (Demo) واقعية: حجوزات آخر شهرين، مدفوعات، سيارات مؤجرة، ومتأخر واحد.
@@ -23,12 +24,18 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        // إعدادات شركة تجريبية
+        // إعدادات شركة تجريبية + شعارها (الصورة محفوظة في database/seeders/assets)
+        Storage::disk('public')->put(
+            'logos/demo-logo.png',
+            file_get_contents(database_path('seeders/assets/demo-logo.png'))
+        );
+
         Setting::put([
             'name' => 'شركة الأمان لتأجير السيارات',
             'phone' => '0912345678',
-            'address' => 'طرابلس - شارع عمر المختار',
+            'address' => 'طرابلس - شارع عمر المختار، بجانب ميدان الشهداء',
             'currency' => 'د.ل',
+            'logo' => 'logos/demo-logo.png',
         ]);
 
         // موظفة إضافية
@@ -127,7 +134,7 @@ class DemoSeeder extends Seeder
 
     private function booking(Car $car, int $customerId, int $userId, Carbon $start, Carbon $end, int $days, BookingStatus $status, array $extra = []): Booking
     {
-        return Booking::forceCreate(array_merge([
+        return Booking::forceCreate(array_merge($this->deposit($car, $end, $status), [
             'customer_id' => $customerId,
             'car_id' => $car->id,
             'user_id' => $userId,
@@ -140,6 +147,36 @@ class DemoSeeder extends Seeder
             'created_at' => $start->copy()->subDays(fake()->numberBetween(1, 4))->setTime(13, 0),
             'updated_at' => $start->copy()->setTime(13, 0),
         ], $extra));
+    }
+
+    // التأمين حسب فئة السيارة؛ الحجوزات المكتملة تتسوّى (أغلبها يرجع كامل)
+    private function deposit(Car $car, Carbon $end, BookingStatus $status): array
+    {
+        if ($status === BookingStatus::Cancelled) {
+            return [];
+        }
+
+        $amount = match (true) {
+            $car->daily_rate >= 300 => 1000,
+            $car->daily_rate >= 150 => 500,
+            default => 300,
+        };
+        $data = ['deposit_amount' => $amount];
+
+        if ($status === BookingStatus::Completed) {
+            $data['deposit_settled_at'] = $end->copy()->setTime(11, 45);
+            if (fake()->boolean(15)) {
+                $data['deposit_deducted'] = fake()->randomElement([50, 80, 100, 150]);
+                $data['deposit_notes'] = fake()->randomElement([
+                    'وقود ناقص عن مستوى الاستلام',
+                    'خدش خفيف في الصدام الخلفي',
+                    'تنظيف داخلي (أوساخ ورمل)',
+                    'مخالفة مرورية خلال فترة الإيجار',
+                ]);
+            }
+        }
+
+        return $data;
     }
 
     private function pay(Booking $booking, float $amount, Carbon $date): void

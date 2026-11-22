@@ -26,6 +26,10 @@ class Booking extends Model
         'picked_up_at',
         'returned_at',
         'cancelled_at',
+        'deposit_amount',
+        'deposit_deducted',
+        'deposit_notes',
+        'deposit_settled_at',
     ];
 
     protected function casts(): array
@@ -42,6 +46,9 @@ class Booking extends Model
             'picked_up_at' => 'datetime',
             'returned_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'deposit_amount' => 'decimal:2',
+            'deposit_deducted' => 'decimal:2',
+            'deposit_settled_at' => 'datetime',
         ];
     }
     // ===== العلاقات =====
@@ -128,6 +135,31 @@ class Booking extends Model
     public function remainingAmount(): float
     {
         return round(max(0, (float) $this->total_amount - $this->paidAmount()), 2);
+    }
+
+    // ===== التأمين (العربون المسترد) =====
+
+    public function hasDeposit(): bool
+    {
+        return (float) $this->deposit_amount > 0;
+    }
+
+    // التأمين لسه عندنا (ما تمّتش تسويته)
+    public function depositIsHeld(): bool
+    {
+        return $this->hasDeposit() && $this->deposit_settled_at === null;
+    }
+
+    // نسوّوا التأمين بعد ما السيارة ترجع (الحجز مكتمل)
+    public function canSettleDeposit(): bool
+    {
+        return $this->depositIsHeld() && $this->status === BookingStatus::Completed;
+    }
+
+    // المبلغ اللي يرجع للعميل
+    public function depositRefund(): float
+    {
+        return round(max(0, (float) $this->deposit_amount - (float) $this->deposit_deducted), 2);
     }
 
     // شارة حالة الدفع: [النص، اللون]

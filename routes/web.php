@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('bookings/{booking}/pickup', [BookingController::class, 'pickUp'])->name('bookings.pickup');
     Route::post('bookings/{booking}/return', [BookingController::class, 'returnCar'])->name('bookings.return');
     Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::post('bookings/{booking}/deposit', [BookingController::class, 'settleDeposit'])->name('bookings.deposit');
     Route::get('bookings/{booking}/contract', BookingContractController::class)->name('bookings.contract');
 
     // المدفوعات

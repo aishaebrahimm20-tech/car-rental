@@ -168,7 +168,7 @@
         {{-- ===== المبالغ ===== --}}
         <div class="money">
             <div><div class="k">سعر اليوم</div><div class="v">{{ number_format($booking->daily_rate, 2) }} {{ $currency }}</div></div>
-            <div><div class="k">عدد الأيام</div><div class="v">{{ $booking->days }}</div></div>
+            <div><div class="k">التأمين (يُسترجع)</div><div class="v">{{ number_format((float) $booking->deposit_amount, 2) }} {{ $currency }}</div></div>
             <div class="total"><div class="k">المبلغ الإجمالي</div><div class="v">{{ number_format($booking->total_amount, 2) }} {{ $currency }}</div></div>
             <div><div class="k">المدفوع</div><div class="v">{{ number_format($booking->paidAmount(), 2) }} {{ $currency }}</div></div>
             <div class="due"><div class="k">المتبقي</div><div class="v">{{ number_format($booking->remainingAmount(), 2) }} {{ $currency }}</div></div>

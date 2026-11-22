@@ -159,6 +159,71 @@
 
                 </div>
             </div>
+
+            {{-- ===== التأمين ===== --}}
+            @if ($booking->hasDeposit() && ! $booking->isCancelled())
+                @php($currency = config('company.currency'))
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-shield-lock"></i> التأمين</span>
+                        @if ($booking->isConfirmed())
+                            <span class="badge text-bg-secondary">يُدفع عند الاستلام</span>
+                        @elseif ($booking->canSettleDeposit())
+                            <span class="badge text-bg-danger">بانتظار التسوية</span>
+                        @elseif ($booking->depositIsHeld())
+                            <span class="badge text-bg-warning">محتجز</span>
+                        @else
+                            <span class="badge text-bg-success">تمت التسوية</span>
+                        @endif
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-6 text-muted fw-normal">مبلغ التأمين</dt>
+                            <dd class="col-6 fw-bold">{{ number_format((float) $booking->deposit_amount, 2) }} {{ $currency }}</dd>
+
+                            @if (! $booking->depositIsHeld())
+                                <dt class="col-6 text-muted fw-normal">المخصوم</dt>
+                                <dd class="col-6 text-danger">{{ number_format((float) $booking->deposit_deducted, 2) }} {{ $currency }}</dd>
+                                <dt class="col-6 text-muted fw-normal">أُرجع للعميل</dt>
+                                <dd class="col-6 text-success fw-bold">{{ number_format($booking->depositRefund(), 2) }} {{ $currency }}</dd>
+                                @if ($booking->deposit_notes)
+                                    <dt class="col-6 text-muted fw-normal">سبب الخصم</dt>
+                                    <dd class="col-6">{{ $booking->deposit_notes }}</dd>
+                                @endif
+                                <dt class="col-6 text-muted fw-normal">تاريخ التسوية</dt>
+                                <dd class="col-6 mb-0" dir="ltr" style="text-align: right;">{{ $booking->deposit_settled_at->format('Y-m-d H:i') }}</dd>
+                            @endif
+                        </dl>
+
+                        @if ($booking->canSettleDeposit())
+                            <hr>
+                            <form method="POST" action="{{ route('bookings.deposit', $booking) }}" novalidate>
+                                @csrf
+                                <label for="deposit_deducted" class="form-label">المبلغ المخصوم (0 = يرجع كامل)</label>
+                                <input type="number" id="deposit_deducted" name="deposit_deducted" min="0" step="0.01"
+                                       max="{{ $booking->deposit_amount }}" value="{{ old('deposit_deducted', 0) }}"
+                                       class="form-control mb-2 @error('deposit_deducted') is-invalid @enderror">
+                                @error('deposit_deducted') <div class="invalid-feedback mb-2">{{ $message }}</div> @enderror
+
+                                <label for="deposit_notes" class="form-label">سبب الخصم</label>
+                                <input type="text" id="deposit_notes" name="deposit_notes" value="{{ old('deposit_notes') }}"
+                                       placeholder="مثلًا: خدش في الباب الخلفي"
+                                       class="form-control mb-2 @error('deposit_notes') is-invalid @enderror">
+                                @error('deposit_notes') <div class="invalid-feedback mb-2">{{ $message }}</div> @enderror
+
+                                <button type="submit" class="btn btn-outline-success w-100"
+                                        onclick="return confirm('تأكيد تسوية التأمين؟ لا يمكن التراجع عنها.');">
+                                    <i class="bi bi-check2-circle"></i> تسوية التأمين وإرجاعه للعميل
+                                </button>
+                            </form>
+                        @elseif ($booking->depositIsHeld())
+                            <div class="small text-muted mt-2">
+                                <i class="bi bi-info-circle"></i> يُسوّى التأمين بعد استلام السيارة من العميل.
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
 
     </div>

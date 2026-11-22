@@ -31,7 +31,9 @@ class BookingController extends Controller
                 });
             })
             ->when($selectedStatus, fn ($query, $status) => $query->where('status', $status))
-            ->latest('id')
+            // الأحدث حسب تاريخ الاستلام (وبعدين رقم الحجز)
+            ->orderByDesc('start_date')
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -83,6 +85,7 @@ class BookingController extends Controller
                 'total_amount' => $days * $car->daily_rate,
                 'status' => BookingStatus::Confirmed,
                 'notes' => $data['notes'] ?? null,
+                'deposit_amount' => $data['deposit_amount'] ?? 0,
             ]);
         });
 
@@ -192,6 +195,44 @@ class BookingController extends Controller
         }
 
         return redirect()->route('bookings.show', $booking)->with('success', $message);
+    }
+
+    // تسوية التأمين: نرجّعوه للعميل كامل، أو نخصموا منه (أضرار، وقود، مخالفات...)
+    public function settleDeposit(Request $request, Booking $booking)
+    {
+        if (! $booking->canSettleDeposit()) {
+            return back()->with('error', 'لا يمكن تسوية التأمين لهذا الحجز.');
+        }
+
+        $data = $request->validate([
+            'deposit_deducted' => ['required', 'numeric', 'min:0', 'max:'.$booking->deposit_amount],
+            'deposit_notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'deposit_deducted.required' => 'أدخل المبلغ المخصوم (0 لو التأمين يرجع كامل).',
+            'deposit_deducted.numeric' => 'المبلغ المخصوم يجب أن يكون رقمًا.',
+            'deposit_deducted.min' => 'المبلغ المخصوم لا يمكن أن يكون سالبًا.',
+            'deposit_deducted.max' => 'المبلغ المخصوم لا يمكن أن يتجاوز مبلغ التأمين (:max).',
+            'deposit_notes.max' => 'سبب الخصم طويل جدًا.',
+        ]);
+
+        // لو فيه خصم لازم سبب
+        if ((float) $data['deposit_deducted'] > 0 && blank($data['deposit_notes'] ?? null)) {
+            return back()->withInput()->withErrors(['deposit_notes' => 'اكتب سبب الخصم (مثلًا: خدش في الباب، وقود ناقص).']);
+        }
+
+        $booking->update([
+            'deposit_deducted' => $data['deposit_deducted'],
+            'deposit_notes' => $data['deposit_notes'] ?? null,
+            'deposit_settled_at' => now(),
+        ]);
+
+        $currency = config('company.currency');
+        $message = 'تمت تسوية التأمين: يُرجع للعميل '.number_format($booking->depositRefund(), 2).' '.$currency;
+        if ((float) $booking->deposit_deducted > 0) {
+            $message .= '، وتم خصم '.number_format((float) $booking->deposit_deducted, 2).' '.$currency;
+        }
+
+        return redirect()->route('bookings.show', $booking)->with('success', $message.'.');
     }
 
     // إلغاء الحجز (مسموح قبل التسليم بس، ومن غير دفعات)

@@ -27,6 +27,8 @@ class BookingRequest extends FormRequest
             'start_date' => ['required', 'date', 'after_or_equal:today'],
             'end_date' => ['required', 'date', 'after:start_date'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            // التأمين اختياري (0 = بدون تأمين)
+            'deposit_amount' => ['nullable', 'numeric', 'min:0', 'max:100000'],
         ];
     }
 
@@ -75,6 +77,8 @@ class BookingRequest extends FormRequest
             'max' => 'حقل :attribute يجب ألا يتجاوز :max حرفًا.',
             'start_date.after_or_equal' => 'تاريخ الاستلام لا يمكن أن يكون في الماضي.',
             'end_date.after' => 'تاريخ الإرجاع يجب أن يكون بعد تاريخ الاستلام.',
+            'deposit_amount.numeric' => 'مبلغ التأمين يجب أن يكون رقمًا.',
+            'deposit_amount.min' => 'مبلغ التأمين لا يمكن أن يكون سالبًا.',
         ];
     }
 
@@ -86,6 +90,7 @@ class BookingRequest extends FormRequest
             'start_date' => 'تاريخ الاستلام',
             'end_date' => 'تاريخ الإرجاع',
             'notes' => 'الملاحظات',
+            'deposit_amount' => 'مبلغ التأمين',
         ];
     }
 }
