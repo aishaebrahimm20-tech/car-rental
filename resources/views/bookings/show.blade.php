@@ -3,6 +3,8 @@
 @section('title', 'الحجز #' . $booking->id)
 
 @section('content')
+    @php($pickupCheck = $booking->inspection(\App\Enums\InspectionType::Pickup))
+    @php($returnCheck = $booking->inspection(\App\Enums\InspectionType::Return))
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">
             الحجز #{{ $booking->id }}
@@ -96,6 +98,13 @@
                     {{-- مؤكد: تسليم أو إلغاء --}}
                     @if ($booking->isConfirmed())
                         @if ($booking->canBePickedUp())
+                            @unless ($pickupCheck)
+                                <div class="alert alert-warning small py-2">
+                                    <i class="bi bi-camera"></i>
+                                    سجّل <a href="{{ route('inspections.create', [$booking, 'pickup']) }}" class="alert-link">فحص التسليم بالصور</a>
+                                    قبل تسليم السيارة، يحميك من أي خلاف على الأضرار.
+                                </div>
+                            @endunless
                             <form method="POST" action="{{ route('bookings.pickup', $booking) }}" novalidate>
                                 @csrf
                                 <label for="pickup_mileage" class="form-label">قراءة العداد عند التسليم (كم)</label>
@@ -138,6 +147,13 @@
                             </div>
                         @endif
 
+                        @unless ($returnCheck)
+                            <div class="alert alert-warning small py-2">
+                                <i class="bi bi-camera"></i>
+                                سجّل <a href="{{ route('inspections.create', [$booking, 'return']) }}" class="alert-link">فحص الإرجاع بالصور</a>
+                                وقارنه بفحص التسليم قبل إنهاء الحجز.
+                            </div>
+                        @endunless
                         <form method="POST" action="{{ route('bookings.return', $booking) }}" novalidate>
                             @csrf
                             <label for="return_mileage" class="form-label">قراءة العداد عند الاستلام (كم)</label>
@@ -159,6 +175,70 @@
 
                 </div>
             </div>
+
+            {{-- ===== فحص السيارة بالصور ===== --}}
+            @if (! $booking->isCancelled() || $booking->inspections->isNotEmpty())
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-camera"></i> فحص السيارة</span>
+                        @if ($booking->inspections->isNotEmpty())
+                            <a href="{{ route('inspections.index', $booking) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-images"></i> التقرير والمقارنة
+                            </a>
+                        @endif
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (\App\Enums\InspectionType::cases() as $type)
+                            @php($check = $booking->inspection($type))
+                            <li class="list-group-item py-3">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <div class="fw-semibold">{{ $type->label() }}</div>
+                                        @if ($check)
+                                            <div class="small text-muted">
+                                                <span dir="ltr">{{ $check->created_at->format('Y-m-d H:i') }}</span>
+                                                · {{ $check->user->name }} · {{ $check->photos_count }} صور
+                                            </div>
+                                            <div class="small">
+                                                الوقود: <strong>{{ $check->fuelLabel() }}</strong>
+                                                @if (count($check->problems()) > 0)
+                                                    · <span class="text-danger">{{ count($check->problems()) }} ملاحظات</span>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <div class="small text-muted">{{ $type->hint() }}</div>
+                                        @endif
+                                    </div>
+
+                                    @if ($check)
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="badge text-bg-success"><i class="bi bi-check2"></i> تم</span>
+                                            @can('admin')
+                                                <form method="POST" action="{{ route('inspections.destroy', [$booking, $check]) }}"
+                                                      onsubmit="return confirm('حذف {{ $type->label() }} وكل صوره نهائيًا؟');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0 ms-1" aria-label="حذف {{ $type->label() }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endcan
+                                        </div>
+                                    @elseif ($booking->canInspect($type))
+                                        <a href="{{ route('inspections.create', [$booking, $type]) }}" class="btn btn-sm btn-primary text-nowrap">
+                                            <i class="bi bi-camera"></i> تسجيل الفحص
+                                        </a>
+                                    @else
+                                        <span class="badge text-bg-light text-muted border">
+                                            {{ in_array($booking->status, [\App\Enums\BookingStatus::Completed, \App\Enums\BookingStatus::Cancelled], true) ? 'لم يُسجّل' : 'غير متاح بعد' }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             {{-- ===== التأمين ===== --}}
             @if ($booking->hasDeposit() && ! $booking->isCancelled())
@@ -229,6 +309,14 @@
     </div>
     
     {{-- ===== المدفوعات ===== --}}
+    @if (session('receipt') && ($newPayment = $booking->payments->firstWhere('id', session('receipt'))))
+        <div class="alert alert-success d-flex justify-content-between align-items-center mt-4 mb-0">
+            <span><i class="bi bi-receipt"></i> تم تسجيل دفعة بمبلغ <strong>{{ number_format((float) $newPayment->amount, 2) }} {{ config('company.currency') }}</strong>.</span>
+            <a href="{{ route('bookings.payments.receipt', [$booking, $newPayment]) }}" target="_blank" class="btn btn-success btn-sm">
+                <i class="bi bi-printer"></i> طباعة الإيصال
+            </a>
+        </div>
+    @endif
     <div class="card border-0 shadow-sm mt-4">
         <div class="card-header bg-white fw-bold">
             <i class="bi bi-cash-coin"></i> المدفوعات
@@ -270,7 +358,7 @@
                                 <th>الطريقة</th>
                                 <th>استلمها</th>
                                 <th>ملاحظات</th>
-                                @can('admin') <th></th> @endcan
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -281,18 +369,22 @@
                                     <td>{{ $payment->method->label() }}</td>
                                     <td class="small text-muted">{{ $payment->user->name }}</td>
                                     <td class="small">{{ $payment->notes ?? '—' }}</td>
-                                    @can('admin')
-                                        <td class="text-end">
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ route('bookings.payments.receipt', [$booking, $payment]) }}" target="_blank"
+                                           class="btn btn-sm btn-outline-primary" title="طباعة الإيصال" aria-label="طباعة إيصال الدفعة">
+                                            <i class="bi bi-receipt"></i>
+                                        </a>
+                                        @can('admin')
                                             <form method="POST" action="{{ route('bookings.payments.destroy', [$booking, $payment]) }}"
-                                                  onsubmit="return confirm('هل أنت متأكد من حذف هذه الدفعة؟');">
+                                                  class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذه الدفعة؟');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف" aria-label="حذف الدفعة">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </form>
-                                        </td>
-                                    @endcan
+                                        @endcan
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

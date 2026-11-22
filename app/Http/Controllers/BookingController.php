@@ -98,7 +98,11 @@ class BookingController extends Controller
     // صفحة تفاصيل الحجز
     public function show(Booking $booking)
     {
-        $booking->load(['customer', 'car', 'user', 'payments.user']);
+        $booking->load([
+            'customer', 'car', 'user', 'payments.user',
+            'inspections' => fn ($query) => $query->withCount('photos'),
+            'inspections.user',
+        ]);
 
         return view('bookings.show', ['booking' => $booking]);
     }

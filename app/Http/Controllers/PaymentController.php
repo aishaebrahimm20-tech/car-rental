@@ -67,14 +67,15 @@ class PaymentController extends Controller
             'notes.max' => 'الملاحظات يجب ألا تتجاوز 500 حرف.',
         ]);
 
-        $booking->payments()->create([
+        $payment = $booking->payments()->create([
             ...$data,
             'user_id' => $request->user()->id,
         ]);
 
         return redirect()
             ->route('bookings.show', $booking)
-            ->with('success', 'تم تسجيل الدفعة بنجاح.');
+            ->with('success', 'تم تسجيل الدفعة بنجاح.')
+            ->with('receipt', $payment->id);   // نوريو زر طباعة الإيصال
     }
 
     // حذف دفعة (لتصحيح خطأ) - للمدير بس

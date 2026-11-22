@@ -43,6 +43,7 @@
                         <th>الطريقة</th>
                         <th>استلمها</th>
                         <th>ملاحظات</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -55,10 +56,16 @@
                             <td>{{ $payment->method->label() }}</td>
                             <td class="small text-muted">{{ $payment->user->name }}</td>
                             <td class="small">{{ $payment->notes ?? '—' }}</td>
+                            <td class="text-end">
+                                <a href="{{ route('bookings.payments.receipt', [$payment->booking_id, $payment]) }}" target="_blank"
+                                   class="btn btn-sm btn-outline-primary" title="طباعة الإيصال" aria-label="طباعة إيصال الدفعة">
+                                    <i class="bi bi-receipt"></i>
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
                                 <i class="bi bi-cash-coin fs-1 d-block mb-2"></i>
                                 لا توجد دفعات في هذه الفترة
                             </td>

@@ -15,7 +15,7 @@ class BookingContractController extends Controller
                 ->with('error', 'لا يمكن طباعة عقد لحجز ملغي.');
         }
 
-        $booking->load(['customer', 'car', 'user', 'payments']);
+        $booking->load(['customer', 'car', 'user', 'payments', 'inspections']);
 
         // بنود العقد: من صفحة الإعدادات، أو الافتراضية
         $terms = config('company.contract_terms');

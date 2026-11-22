@@ -67,6 +67,10 @@ class BackupDatabase extends Command
             if (File::isDirectory($copyPath)) {
                 File::copy($file, $copyPath.DIRECTORY_SEPARATOR.basename($file));
                 $this->info("✔ ونسخة ثانية في: {$copyPath}");
+
+                // الصور (فحص السيارات والشعار) ما تكونش في قاعدة البيانات، ننسخوها جنبها
+                $copied = $this->mirrorFiles($copyPath.DIRECTORY_SEPARATOR.'files');
+                $this->info("✔ الصور: تم نسخ {$copied} ملف جديد.");
             } else {
                 $this->warn("⚠ المكان الثاني غير موجود (الفلاشة مش مركّبة؟): {$copyPath}");
                 Log::warning("Backup copy path not found: {$copyPath}");
@@ -82,6 +86,35 @@ class BackupDatabase extends Command
         Log::info("Backup completed: {$file} ({$sizeKb} KB)");
 
         return self::SUCCESS;
+    }
+
+    // ننسخوا ملفات الصور الجديدة بس (اللي مش موجودة في النسخة أو تغيّر حجمها)
+    private function mirrorFiles(string $target): int
+    {
+        $sources = [
+            'inspections' => storage_path('app/private/inspections'),
+            'logos' => storage_path('app/public/logos'),
+        ];
+
+        $copied = 0;
+        foreach ($sources as $name => $source) {
+            if (! File::isDirectory($source)) {
+                continue;
+            }
+
+            foreach (File::allFiles($source) as $item) {
+                $destination = $target.DIRECTORY_SEPARATOR.$name.DIRECTORY_SEPARATOR.$item->getRelativePathname();
+                if (File::exists($destination) && File::size($destination) === $item->getSize()) {
+                    continue;
+                }
+
+                File::ensureDirectoryExists(dirname($destination));
+                File::copy($item->getPathname(), $destination);
+                $copied++;
+            }
+        }
+
+        return $copied;
     }
 
     private function deleteOldBackups(string $folder): int

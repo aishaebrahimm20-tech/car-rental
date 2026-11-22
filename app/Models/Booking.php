@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Enums\InspectionType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -76,6 +77,33 @@ class Booking extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->latest('paid_at')->latest('id');
+    }
+
+    // فحوصات السيارة (تسليم وإرجاع)
+    /** @return HasMany<Inspection, $this> */
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(Inspection::class);
+    }
+
+    // فحص معيّن (التسليم أو الإرجاع) لو موجود
+    public function inspection(InspectionType $type): ?Inspection
+    {
+        return $this->inspections->first(fn (Inspection $inspection) => $inspection->type === $type);
+    }
+
+    // نقدروا نسجّلوا الفحص هذا توا؟
+    // التسليم: يوم الاستلام أو والسيارة مع العميل. الإرجاع: والسيارة مع العميل أو بعد ما رجعت.
+    public function canInspect(InspectionType $type): bool
+    {
+        if ($this->inspection($type) !== null) {
+            return false;
+        }
+
+        return match ($type) {
+            InspectionType::Pickup => $this->canBePickedUp() || $this->isActive(),
+            InspectionType::Return => $this->isActive() || $this->status === BookingStatus::Completed,
+        };
     }
 
     // ===== الحجوزات المتداخلة =====

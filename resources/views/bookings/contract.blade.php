@@ -183,15 +183,36 @@
                 <td>{!! $booking->pickup_mileage !== null ? number_format($booking->pickup_mileage) : '<span class="blank"></span>' !!}</td>
                 <td>{!! $booking->return_mileage !== null ? number_format($booking->return_mileage) : '<span class="blank"></span>' !!}</td>
             </tr>
+            @php($checks = [
+                $booking->inspection(\App\Enums\InspectionType::Pickup),
+                $booking->inspection(\App\Enums\InspectionType::Return),
+            ])
             <tr>
                 <td>مستوى الوقود</td>
-                <td>☐ ¼ &nbsp; ☐ ½ &nbsp; ☐ ¾ &nbsp; ☐ ممتلئ</td>
-                <td>☐ ¼ &nbsp; ☐ ½ &nbsp; ☐ ¾ &nbsp; ☐ ممتلئ</td>
+                @foreach ($checks as $check)
+                    <td>
+                        @if ($check && $check->fuel_level === 0)
+                            ☑ فارغ
+                        @else
+                            @foreach ([1 => '¼', 2 => '½', 3 => '¾', 4 => 'ممتلئ'] as $level => $label)
+                                {{ $check && $check->fuel_level === $level ? '☑' : '☐' }} {{ $label }}@unless ($loop->last) &nbsp; @endunless
+                            @endforeach
+                        @endif
+                    </td>
+                @endforeach
             </tr>
             <tr>
                 <td>ملاحظات (خدوش، أضرار)</td>
-                <td><span class="blank" style="min-width: 95%;"></span></td>
-                <td><span class="blank" style="min-width: 95%;"></span></td>
+                @foreach ($checks as $check)
+                    <td style="text-align: right;">
+                        @if ($check)
+                            {{ \Illuminate\Support\Str::limit($check->notes ?: 'لا توجد ملاحظات', 90) }}
+                            <span class="muted" style="color: #6c757d;">(فحص مصوّر)</span>
+                        @else
+                            <span class="blank" style="min-width: 95%;"></span>
+                        @endif
+                    </td>
+                @endforeach
             </tr>
         </table>
 

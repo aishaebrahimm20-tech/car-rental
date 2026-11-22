@@ -6,7 +6,9 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CarController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentReceiptController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
@@ -38,9 +40,18 @@ Route::middleware('auth')->group(function () {
     Route::post('bookings/{booking}/deposit', [BookingController::class, 'settleDeposit'])->name('bookings.deposit');
     Route::get('bookings/{booking}/contract', BookingContractController::class)->name('bookings.contract');
 
+    // فحص السيارة بالصور (تسليم وإرجاع)
+    Route::get('bookings/{booking}/inspections', [InspectionController::class, 'index'])->name('inspections.index');
+    Route::get('bookings/{booking}/inspections/{type}/create', [InspectionController::class, 'create'])->name('inspections.create');
+    Route::post('bookings/{booking}/inspections/{type}', [InspectionController::class, 'store'])->name('inspections.store');
+    Route::get('inspection-photos/{photo}', [InspectionController::class, 'photo'])->name('inspections.photo');
+
     // المدفوعات
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('bookings/{booking}/payments', [PaymentController::class, 'store'])->name('bookings.payments.store');
+    Route::get('bookings/{booking}/payments/{payment}/receipt', PaymentReceiptController::class)
+        ->name('bookings.payments.receipt')
+        ->scopeBindings();
     Route::delete('bookings/{booking}/payments/{payment}', [PaymentController::class, 'destroy'])
         ->name('bookings.payments.destroy')
         ->scopeBindings();
@@ -51,5 +62,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::delete('bookings/{booking}/inspections/{inspection}', [InspectionController::class, 'destroy'])
+            ->name('inspections.destroy')
+            ->scopeBindings();
     });
 });
