@@ -7,26 +7,74 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        /* حجم الورقة وهوامشها عند الطباعة */
-        @page { size: A4; margin: 12mm; }
+        /* ورقة A4 بالطول دايمًا، وهوامش ثابتة */
+        @page { size: A4 portrait; margin: 10mm; }
 
         body { background: #e9ecef; }
-        .contract { max-width: 210mm; margin: 20px auto; background: #fff; padding: 14mm; }
-        .contract h2 {
-            font-size: 1rem; font-weight: 700;
-            background: #f1f3f5; padding: 6px 10px; border-radius: 4px;
-            margin: 16px 0 8px;
-        }
-        .contract table { margin-bottom: 0; }
-        .contract td { padding: 4px 8px; }
-        .contract .label { width: 35%; color: #6c757d; }
-        .signature-line { height: 60px; border-bottom: 1px dashed #999; }
 
-        /* عند الطباعة: نخفوا الأزرار والخلفية */
+        /* الورقة على الشاشة نفس مقاس A4 بالضبط (210 × 297 مم) */
+        .sheet {
+            width: 210mm; min-height: 297mm; margin: 16px auto; padding: 10mm;
+            background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+            font-size: 12px; line-height: 1.55; color: #212529;
+        }
+
+        /* الترويسة */
+        .doc-head { display: flex; justify-content: space-between; align-items: flex-start;
+                    border-bottom: 3px solid #0a58ca; padding-bottom: 8px; margin-bottom: 10px; }
+        .doc-head .company { font-size: 19px; font-weight: 700; color: #0a58ca; }
+        .doc-head .title { font-size: 17px; font-weight: 700; text-align: left; }
+        .doc-head .muted { color: #6c757d; font-size: 11px; }
+
+        /* عناوين الأقسام */
+        .sec-title { font-size: 12.5px; font-weight: 700; color: #0a58ca;
+                     border-bottom: 1px solid #dee2e6; padding-bottom: 2px; margin: 0 0 4px; }
+
+        /* عمودين جنب بعض */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .box { border: 1px solid #dee2e6; border-radius: 6px; padding: 6px 8px; }
+
+        /* سطور البيانات: العنوان والقيمة */
+        .kv { display: grid; grid-template-columns: 34% 1fr; row-gap: 1px; }
+        .kv .k { color: #6c757d; }
+        .kv .v { font-weight: 600; }
+
+        /* شريط المبالغ */
+        .money { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid #dee2e6;
+                 border-radius: 6px; overflow: hidden; margin-bottom: 10px; text-align: center; }
+        .money > div { padding: 5px 4px; border-inline-start: 1px solid #dee2e6; }
+        .money > div:first-child { border-inline-start: 0; }
+        .money .k { color: #6c757d; font-size: 10.5px; }
+        .money .v { font-weight: 700; font-size: 13px; }
+        .money .total { background: #e7f1ff; }
+        .money .due { background: #fff3cd; }
+
+        /* حالة السيارة عند التسليم والإرجاع */
+        .cond { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        .cond th, .cond td { border: 1px solid #dee2e6; padding: 4px 6px; text-align: center; }
+        .cond th { background: #f8f9fa; font-weight: 600; }
+        .cond td:first-child, .cond th:first-child { text-align: right; width: 22%; }
+        .blank { display: inline-block; min-width: 90px; border-bottom: 1px dotted #999; }
+
+        /* البنود */
+        .terms { margin: 0 0 8px; padding-inline-start: 18px; font-size: 11px; }
+        .terms li { margin-bottom: 2px; }
+        .ack { background: #f8f9fa; border-radius: 6px; padding: 5px 8px; font-size: 11px; margin-bottom: 12px; }
+
+        /* التوقيعات */
+        .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; break-inside: avoid; }
+        .signs .line { height: 38px; border-bottom: 1px solid #6c757d; margin: 4px 10px 3px; }
+        .signs .center { text-align: center; }
+
+        .doc-foot { margin-top: 10px; border-top: 1px solid #dee2e6; padding-top: 5px;
+                    display: flex; justify-content: space-between; color: #6c757d; font-size: 10px; }
+
+        /* عند الطباعة: الورقة بس، من غير خلفية ولا ظل ولا أزرار */
         @media print {
             body { background: #fff; }
             .no-print { display: none !important; }
-            .contract { margin: 0; padding: 0; max-width: none; box-shadow: none !important; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+            .money .total, .money .due, .cond th, .ack { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -42,115 +90,134 @@
         </a>
     </div>
 
-    <div class="contract shadow-sm">
+    @php($customer = $booking->customer)
+    @php($car = $booking->car)
+    @php($currency = config('company.currency'))
+
+    <div class="sheet">
 
         {{-- ===== الترويسة ===== --}}
-        <div class="d-flex justify-content-between align-items-start border-bottom border-2 pb-3 mb-2">
+        <div class="doc-head">
             <div>
-                <div class="h4 fw-bold mb-1">{{ config('company.name') }}</div>
+                <div class="company">{{ config('company.name') }}</div>
                 @if (config('company.address'))
-                    <div class="small text-muted">{{ config('company.address') }}</div>
+                    <div class="muted">{{ config('company.address') }}</div>
                 @endif
                 @if (config('company.phone'))
-                    <div class="small text-muted">هاتف: <span dir="ltr">{{ config('company.phone') }}</span></div>
+                    <div class="muted">هاتف: <span dir="ltr">{{ config('company.phone') }}</span></div>
                 @endif
             </div>
-            <div class="text-start">
-                <div class="h5 fw-bold mb-1">عقد تأجير سيارة</div>
-                <div class="small">رقم العقد: <strong dir="ltr">{{ $number }}</strong></div>
-                <div class="small">تاريخ التحرير: <span dir="ltr">{{ $booking->created_at->format('Y-m-d') }}</span></div>
+            <div class="title">
+                عقد تأجير سيارة
+                <div class="muted">رقم العقد: <strong dir="ltr">{{ $number }}</strong></div>
+                <div class="muted">تاريخ التحرير: <span dir="ltr">{{ $booking->created_at->format('Y-m-d') }}</span></div>
             </div>
         </div>
 
-        {{-- ===== الطرف الأول ===== --}}
-        <h2>الطرف الأول (المؤجر)</h2>
-        <table class="table table-bordered table-sm">
-            <tr><td class="label">الاسم</td><td>{{ config('company.name') }}</td></tr>
-            <tr><td class="label">العنوان</td><td>{{ config('company.address') ?: '—' }}</td></tr>
-        </table>
+        {{-- ===== الطرفان ===== --}}
+        <div class="two-col">
+            <div class="box">
+                <div class="sec-title">الطرف الأول (المؤجر)</div>
+                <div class="kv">
+                    <div class="k">الاسم</div><div class="v">{{ config('company.name') }}</div>
+                    <div class="k">العنوان</div><div class="v">{{ config('company.address') ?: '—' }}</div>
+                    <div class="k">الهاتف</div><div class="v" dir="ltr" style="text-align: right;">{{ config('company.phone') ?: '—' }}</div>
+                </div>
+            </div>
+            <div class="box">
+                <div class="sec-title">الطرف الثاني (المستأجر)</div>
+                <div class="kv">
+                    <div class="k">الاسم الكامل</div><div class="v">{{ $customer->full_name }}</div>
+                    <div class="k">{{ $customer->national_id ? 'الرقم الوطني' : 'جواز السفر' }}</div>
+                    <div class="v" dir="ltr" style="text-align: right;">{{ $customer->national_id ?? $customer->passport_number }}</div>
+                    <div class="k">رخصة القيادة</div>
+                    <div class="v"><span dir="ltr">{{ $customer->driving_license_number }}</span>
+                        <span class="text-muted fw-normal">(حتى <span dir="ltr">{{ $customer->driving_license_expiry->format('Y-m-d') }}</span>)</span></div>
+                    <div class="k">الهاتف</div><div class="v" dir="ltr" style="text-align: right;">{{ $customer->phone }}</div>
+                    <div class="k">العنوان</div><div class="v">{{ $customer->address ?? '—' }}</div>
+                </div>
+            </div>
+        </div>
 
-        {{-- ===== الطرف الثاني ===== --}}
-        @php($customer = $booking->customer)
-        <h2>الطرف الثاني (المستأجر)</h2>
-        <table class="table table-bordered table-sm">
-            <tr><td class="label">الاسم الكامل</td><td class="fw-bold">{{ $customer->full_name }}</td></tr>
-            <tr>
-                <td class="label">{{ $customer->national_id ? 'الرقم الوطني' : 'رقم جواز السفر' }}</td>
-                <td dir="ltr" style="text-align: right;">{{ $customer->national_id ?? $customer->passport_number }}</td>
-            </tr>
-            <tr>
-                <td class="label">رخصة القيادة</td>
-                <td>
-                    <span dir="ltr">{{ $customer->driving_license_number }}</span>
-                    — صالحة حتى <span dir="ltr">{{ $customer->driving_license_expiry->format('Y-m-d') }}</span>
-                </td>
-            </tr>
-            <tr><td class="label">الهاتف</td><td dir="ltr" style="text-align: right;">{{ $customer->phone }}</td></tr>
-            <tr><td class="label">العنوان</td><td>{{ $customer->address ?? '—' }}</td></tr>
-        </table>
+        {{-- ===== السيارة والمدة ===== --}}
+        <div class="two-col">
+            <div class="box">
+                <div class="sec-title">بيانات السيارة</div>
+                <div class="kv">
+                    <div class="k">السيارة</div><div class="v">{{ $car->brand }} {{ $car->model }} — {{ $car->year }}</div>
+                    <div class="k">رقم اللوحة</div><div class="v" dir="ltr" style="text-align: right;">{{ $car->plate_number }}</div>
+                    <div class="k">اللون</div><div class="v">{{ $car->color ?? '—' }}</div>
+                </div>
+            </div>
+            <div class="box">
+                <div class="sec-title">مدة الإيجار</div>
+                <div class="kv">
+                    <div class="k">من تاريخ</div><div class="v" dir="ltr" style="text-align: right;">{{ $booking->start_date->format('Y-m-d') }}</div>
+                    <div class="k">إلى تاريخ</div><div class="v" dir="ltr" style="text-align: right;">{{ $booking->end_date->format('Y-m-d') }}</div>
+                    <div class="k">عدد الأيام</div><div class="v">{{ $booking->days }} يوم</div>
+                </div>
+            </div>
+        </div>
 
-        {{-- ===== السيارة ===== --}}
-        @php($car = $booking->car)
-        <h2>بيانات السيارة</h2>
-        <table class="table table-bordered table-sm">
-            <tr><td class="label">السيارة</td><td class="fw-bold">{{ $car->brand }} {{ $car->model }} — {{ $car->year }}</td></tr>
-            <tr><td class="label">رقم اللوحة</td><td dir="ltr" style="text-align: right;">{{ $car->plate_number }}</td></tr>
-            <tr><td class="label">اللون</td><td>{{ $car->color ?? '—' }}</td></tr>
-            <tr>
-                <td class="label">العداد عند التسليم</td>
-                <td>
-                    @if ($booking->pickup_mileage !== null)
-                        {{ number_format($booking->pickup_mileage) }} كم
-                    @else
-                        ________________ كم
-                    @endif
-                </td>
-            </tr>
-        </table>
+        {{-- ===== المبالغ ===== --}}
+        <div class="money">
+            <div><div class="k">سعر اليوم</div><div class="v">{{ number_format($booking->daily_rate, 2) }} {{ $currency }}</div></div>
+            <div><div class="k">عدد الأيام</div><div class="v">{{ $booking->days }}</div></div>
+            <div class="total"><div class="k">المبلغ الإجمالي</div><div class="v">{{ number_format($booking->total_amount, 2) }} {{ $currency }}</div></div>
+            <div><div class="k">المدفوع</div><div class="v">{{ number_format($booking->paidAmount(), 2) }} {{ $currency }}</div></div>
+            <div class="due"><div class="k">المتبقي</div><div class="v">{{ number_format($booking->remainingAmount(), 2) }} {{ $currency }}</div></div>
+        </div>
 
-        {{-- ===== المدة والمبالغ ===== --}}
-        @php($currency = config('company.currency'))
-        <h2>مدة الإيجار والمبالغ</h2>
-        <table class="table table-bordered table-sm">
+        {{-- ===== حالة السيارة عند التسليم والإرجاع ===== --}}
+        <div class="sec-title">حالة السيارة</div>
+        <table class="cond">
+            <tr><th></th><th>عند التسليم</th><th>عند الإرجاع</th></tr>
             <tr>
-                <td class="label">مدة الإيجار</td>
-                <td>
-                    من <span dir="ltr">{{ $booking->start_date->format('Y-m-d') }}</span>
-                    إلى <span dir="ltr">{{ $booking->end_date->format('Y-m-d') }}</span>
-                    (<strong>{{ $booking->days }}</strong> يوم)
-                </td>
+                <td>قراءة العداد (كم)</td>
+                <td>{!! $booking->pickup_mileage !== null ? number_format($booking->pickup_mileage) : '<span class="blank"></span>' !!}</td>
+                <td>{!! $booking->return_mileage !== null ? number_format($booking->return_mileage) : '<span class="blank"></span>' !!}</td>
             </tr>
-            <tr><td class="label">سعر اليوم</td><td>{{ number_format($booking->daily_rate, 2) }} {{ $currency }}</td></tr>
-            <tr><td class="label">المبلغ الإجمالي</td><td class="fw-bold">{{ number_format($booking->total_amount, 2) }} {{ $currency }}</td></tr>
-            <tr><td class="label">المدفوع</td><td>{{ number_format($booking->paidAmount(), 2) }} {{ $currency }}</td></tr>
-            <tr><td class="label">المتبقي</td><td class="fw-bold">{{ number_format($booking->remainingAmount(), 2) }} {{ $currency }}</td></tr>
+            <tr>
+                <td>مستوى الوقود</td>
+                <td>☐ ¼ &nbsp; ☐ ½ &nbsp; ☐ ¾ &nbsp; ☐ ممتلئ</td>
+                <td>☐ ¼ &nbsp; ☐ ½ &nbsp; ☐ ¾ &nbsp; ☐ ممتلئ</td>
+            </tr>
+            <tr>
+                <td>ملاحظات (خدوش، أضرار)</td>
+                <td><span class="blank" style="min-width: 95%;"></span></td>
+                <td><span class="blank" style="min-width: 95%;"></span></td>
+            </tr>
         </table>
 
         {{-- ===== الشروط ===== --}}
-        <h2>شروط العقد</h2>
-        <ol class="small mb-0">
+        <div class="sec-title">شروط العقد</div>
+        <ol class="terms">
             @foreach ($terms as $term)
-                <li class="mb-1">{{ $term }}</li>
+                <li>{{ $term }}</li>
             @endforeach
         </ol>
 
+        <div class="ack">
+            يُقرّ المستأجر بأنه اطّلع على شروط هذا العقد ووافق عليها، وأنه استلم السيارة بالحالة المبيّنة أعلاه.
+        </div>
+
         {{-- ===== التوقيعات ===== --}}
-        <div class="row mt-5 text-center">
-            <div class="col-6">
+        <div class="signs">
+            <div class="center">
                 <div class="fw-bold">الطرف الأول (المؤجر)</div>
-                <div class="signature-line mx-4"></div>
-                <div class="small text-muted mt-1">التوقيع والختم</div>
+                <div class="line"></div>
+                <div class="text-muted">التوقيع والختم</div>
             </div>
-            <div class="col-6">
+            <div class="center">
                 <div class="fw-bold">الطرف الثاني (المستأجر)</div>
-                <div class="signature-line mx-4"></div>
-                <div class="small text-muted mt-1">{{ $customer->full_name }}</div>
+                <div class="line"></div>
+                <div class="text-muted">{{ $customer->full_name }}</div>
             </div>
         </div>
 
-        <div class="text-center small text-muted mt-4 border-top pt-2">
-            حُرر هذا العقد من نسختين، بيد كل طرف نسخة للعمل بموجبها.
-            — أعدّه: {{ $booking->user->name }}
+        <div class="doc-foot">
+            <span>حُرر هذا العقد من نسختين، بيد كل طرف نسخة للعمل بموجبها.</span>
+            <span>أعدّه: {{ $booking->user->name }}</span>
         </div>
 
     </div>
