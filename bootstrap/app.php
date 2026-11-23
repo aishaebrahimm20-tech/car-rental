@@ -12,9 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // رؤوس الأمان على كل الصفحات، وفحص الحساب (موقوف؟ كلمة مرور مؤقتة؟) على كل طلب
+        // رؤوس الأمان على كل الردود (حتى صفحات 404 والأخطاء)
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
+        // فحص الحساب (موقوف؟ كلمة مرور مؤقتة؟) على كل طلب
         $middleware->web(append: [
-            \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\EnsureAccountIsUsable::class,
         ]);
     })

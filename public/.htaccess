@@ -1,3 +1,12 @@
+# رؤوس أمان للملفات الثابتة (CSS، JS، الصور) اللي Apache يرجّعها مباشرة من غير Laravel
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "same-origin"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
