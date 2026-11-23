@@ -96,7 +96,7 @@
                             <tr>
                                 <td><span class="badge text-bg-{{ $row->status->color() }}">{{ $row->status->label() }}</span></td>
                                 <td>{{ $row->bookings_count }}</td>
-                                <td>{{ number_format($row->total, 2) }} {{ $currency }}</td>
+                                <td class="text-nowrap">{{ number_format($row->total, 2) }} {{ $currency }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="3" class="text-center text-muted py-4">لا توجد حجوزات في هذه الفترة</td></tr>
@@ -117,7 +117,7 @@
                             <tr>
                                 <td>{{ $row->method->label() }}</td>
                                 <td>{{ $row->payments_count }}</td>
-                                <td>{{ number_format($row->total, 2) }} {{ $currency }}</td>
+                                <td class="text-nowrap">{{ number_format($row->total, 2) }} {{ $currency }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="3" class="text-center text-muted py-4">لا توجد دفعات في هذه الفترة</td></tr>
@@ -143,9 +143,9 @@
                                 <td><span class="badge text-bg-light border" dir="ltr">{{ $row->car->plate_number }}</span></td>
                                 <td>{{ $row->bookings_count }}</td>
                                 <td>{{ $row->days_count }}</td>
-                                <td class="fw-bold">{{ number_format($row->revenue, 2) }} {{ $currency }}</td>
-                                <td class="text-danger">{{ number_format($row->maintenance_cost, 2) }}</td>
-                                <td class="fw-bold text-success">{{ number_format($row->revenue - $row->maintenance_cost, 2) }} {{ $currency }}</td>
+                                <td class="fw-bold text-nowrap">{{ number_format($row->revenue, 2) }} {{ $currency }}</td>
+                                <td class="text-danger text-nowrap">{{ number_format($row->maintenance_cost, 2) }}</td>
+                                <td class="fw-bold text-success text-nowrap">{{ number_format($row->revenue - $row->maintenance_cost, 2) }} {{ $currency }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="8" class="text-center text-muted py-4">لا توجد بيانات في هذه الفترة</td></tr>

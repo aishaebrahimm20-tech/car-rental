@@ -9,7 +9,9 @@
 
     {{-- الطباعة / حفظ PDF: الصفحة بس، من غير القوائم والأزرار --}}
     <style media="print" nonce="{{ Vite::cspNonce() }}">
-        @page { size: A4; margin: 10mm; }
+        @page { size: A4 portrait; margin: 10mm; }
+        body { font-size: 12px; }
+        .fs-3 { font-size: 1.3rem !important; }
         nav.navbar, aside, .no-print, .pagination, .btn, .alert-dismissible .btn-close { display: none !important; }
         body { background: #fff !important; }
         main { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; padding: 0 !important; }
