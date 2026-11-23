@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SettingRequest;
+use App\Models\ActivityLog;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Storage;
 
@@ -43,7 +44,20 @@ class SettingController extends Controller
             $values['logo'] = $request->file('logo')->store('logos', 'public');
         }
 
+        // نسجلوا شن تغيّر في الإعدادات
+        $labels = ['name' => 'اسم الشركة', 'phone' => 'الهاتف', 'address' => 'العنوان', 'currency' => 'العملة'];
+        $changes = [];
+        foreach ($labels as $key => $label) {
+            if ((string) config("company.$key") !== (string) $values[$key]) {
+                $changes[$label] = ['old' => ActivityLog::format(config("company.$key")), 'new' => ActivityLog::format($values[$key])];
+            }
+        }
+        if (array_key_exists('logo', $values)) {
+            $changes['الشعار'] = ['old' => null, 'new' => $values['logo'] ? '(شعار جديد)' : '(تم حذفه)'];
+        }
+
         Setting::put($values);
+        ActivityLog::record('settings', 'عدّل إعدادات الشركة', null, $changes);
 
         return redirect()->route('settings.edit')->with('success', 'تم حفظ الإعدادات بنجاح.');
     }

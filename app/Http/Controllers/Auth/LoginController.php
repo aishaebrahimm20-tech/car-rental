@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -33,6 +34,9 @@ class LoginController extends Controller
         );
 
         if (! $loggedIn) {
+            // محاولات الدخول الفاشلة مهمة للأمان (حد يجرب كلمات سر؟)
+            ActivityLog::record('login_failed', 'محاولة دخول فاشلة بالبريد: '.$credentials['email']);
+
             return back()
                 ->withErrors(['email' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب موقوف.'])
                 ->onlyInput('email');
@@ -40,6 +44,7 @@ class LoginController extends Controller
 
         // حماية: جلسة جديدة بعد الدخول
         $request->session()->regenerate();
+        ActivityLog::record('login', 'سجّل الدخول');
 
         return redirect()->intended(route('dashboard'));
     }
@@ -47,6 +52,7 @@ class LoginController extends Controller
     // تسجيل الخروج
     public function destroy(Request $request)
     {
+        ActivityLog::record('logout', 'سجّل الخروج');
         Auth::logout();
 
         $request->session()->invalidate();

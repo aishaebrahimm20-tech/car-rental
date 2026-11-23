@@ -110,6 +110,10 @@
                                 class="nav-link {{ request()->routeIs('users.*') ? 'active' : 'link-body-emphasis' }}">
                                     <i class="bi bi-person-gear me-2"></i> المستخدمون
                             </a>
+                            <a href="{{ route('activity.index') }}"
+                                class="nav-link {{ request()->routeIs('activity.*') ? 'active' : 'link-body-emphasis' }}">
+                                    <i class="bi bi-clock-history me-2"></i> سجل العمليات
+                            </a>
                             <a href="{{ route('settings.edit') }}"
                                 class="nav-link {{ request()->routeIs('settings.*') ? 'active' : 'link-body-emphasis' }}">
                                     <i class="bi bi-gear me-2"></i> الإعدادات

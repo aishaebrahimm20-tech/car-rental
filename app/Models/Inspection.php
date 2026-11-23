@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\InspectionType;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Storage;
 
 class Inspection extends Model
 {
+    use RecordsActivity;
+
     // مستويات الوقود
     public const FUEL_LEVELS = [
         0 => 'فارغ',
@@ -74,6 +77,17 @@ class Inspection extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(InspectionPhoto::class)->orderBy('id');
+    }
+
+    // ===== سجل العمليات =====
+    public function activityEvents(): array
+    {
+        return ['created', 'deleted'];
+    }
+
+    public function activityLabel(): string
+    {
+        return $this->type->label().' للحجز #'.$this->booking_id;
     }
 
     // مجلد صور هذا الفحص (داخل storage/app/private)

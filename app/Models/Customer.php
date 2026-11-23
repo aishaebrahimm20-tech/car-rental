@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Customer extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, RecordsActivity, SoftDeletes;
 
     protected $fillable = [
         'full_name',
@@ -29,6 +30,28 @@ class Customer extends Model
         return [
             'driving_license_expiry' => 'date',
             'date_of_birth' => 'date',
+        ];
+    }
+
+    // ===== سجل العمليات =====
+    public function activityLabel(): string
+    {
+        return "العميل {$this->full_name}";
+    }
+
+    public function activityFields(): array
+    {
+        return [
+            'full_name' => 'الاسم',
+            'phone' => 'الهاتف',
+            'email' => 'البريد',
+            'national_id' => 'الرقم الوطني',
+            'passport_number' => 'رقم الجواز',
+            'driving_license_number' => 'رقم الرخصة',
+            'driving_license_expiry' => 'انتهاء الرخصة',
+            'date_of_birth' => 'تاريخ الميلاد',
+            'address' => 'العنوان',
+            'notes' => 'الملاحظات',
         ];
     }
 

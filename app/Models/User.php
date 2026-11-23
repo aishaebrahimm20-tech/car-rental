@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, RecordsActivity;
 
     protected $fillable = [
         'name',
@@ -32,6 +33,23 @@ class User extends Authenticatable
             'password' => 'hashed',   // كلمة المرور تتشفّر تلقائيًا 🔒
             'role' => UserRole::class,
             'is_active' => 'boolean',
+        ];
+    }
+
+    // ===== سجل العمليات =====
+    public function activityLabel(): string
+    {
+        return "المستخدم {$this->name}";
+    }
+
+    public function activityFields(): array
+    {
+        return [
+            'name' => 'الاسم',
+            'email' => 'البريد',
+            'role' => 'الدور',
+            'is_active' => 'مفعّل',
+            'password' => 'كلمة المرور',
         ];
     }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BookingContractController;
 use App\Http\Controllers\BookingController;
@@ -59,6 +60,7 @@ Route::middleware('auth')->group(function () {
     // للمدير بس
     Route::middleware('can:admin')->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

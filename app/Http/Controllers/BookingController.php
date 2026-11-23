@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\BookingStatus;
 use App\Enums\CarStatus;
 use App\Http\Requests\BookingRequest;
+use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Car;
 use App\Models\Customer;
@@ -102,6 +103,8 @@ class BookingController extends Controller
             'customer', 'car', 'user', 'payments.user',
             'inspections' => fn ($query) => $query->withCount('photos'),
             'inspections.user',
+            'activities' => fn ($query) => $query->limit(50),
+            'activities.user',
         ]);
 
         return view('bookings.show', ['booking' => $booking]);
@@ -122,7 +125,8 @@ class BookingController extends Controller
             'pickup_mileage.min' => 'قراءة العداد لا يمكن أن تكون أقل من القراءة الحالية (:min كم).',
         ]);
 
-        DB::transaction(function () use ($request, $booking) {
+        // تعديل حالة السيارة والعداد ما يتسجلش لوحده، نسجلوا العملية كاملة بوصف واحد تحت
+        ActivityLog::muted(fn () => DB::transaction(function () use ($request, $booking) {
             $car = Car::lockForUpdate()->findOrFail($booking->car_id);
 
             // السيارة لازم تكون فاضية فعلًا
@@ -149,7 +153,13 @@ class BookingController extends Controller
                 'status' => CarStatus::Rented,
                 'mileage' => $mileage,
             ]);
-        });
+        }));
+
+        $booking->load(['car', 'customer']);
+        ActivityLog::record('pickup',
+            "سلّم السيارة {$booking->car->brand} {$booking->car->model} ({$booking->car->plate_number}) للعميل {$booking->customer->full_name}"
+            ." — الحجز #{$booking->id}، العداد ".number_format((int) $booking->pickup_mileage).' كم',
+            $booking);
 
         return redirect()
             ->route('bookings.show', $booking)
@@ -173,7 +183,7 @@ class BookingController extends Controller
 
         $lateDays = $booking->lateDays();
 
-        DB::transaction(function () use ($request, $booking, $lateDays) {
+        ActivityLog::muted(fn () => DB::transaction(function () use ($request, $booking, $lateDays) {
             $car = Car::lockForUpdate()->findOrFail($booking->car_id);
 
             $mileage = $request->integer('return_mileage');
@@ -191,7 +201,15 @@ class BookingController extends Controller
                 'status' => CarStatus::Available,
                 'mileage' => $mileage,
             ]);
-        });
+        }));
+
+        $booking->load(['car', 'customer']);
+        $driven = (int) $booking->return_mileage - (int) $booking->pickup_mileage;
+        ActivityLog::record('return',
+            "استلم السيارة {$booking->car->brand} {$booking->car->model} ({$booking->car->plate_number}) من العميل {$booking->customer->full_name}"
+            ." — الحجز #{$booking->id}، العداد ".number_format((int) $booking->return_mileage).' كم (قطعت '.number_format($driven).' كم)'
+            .($lateDays > 0 ? "، تأخير {$lateDays} يوم" : ''),
+            $booking);
 
         $message = 'تم استلام السيارة وإنهاء الحجز.';
         if ($lateDays > 0) {
@@ -231,6 +249,13 @@ class BookingController extends Controller
         ]);
 
         $currency = config('company.currency');
+        ActivityLog::record('deposit',
+            "سوّى تأمين الحجز #{$booking->id}: أُرجع ".number_format($booking->depositRefund(), 2)." {$currency}"
+            .((float) $booking->deposit_deducted > 0
+                ? '، خُصم '.number_format((float) $booking->deposit_deducted, 2)." {$currency} ({$booking->deposit_notes})"
+                : ' كامل'),
+            $booking);
+
         $message = 'تمت تسوية التأمين: يُرجع للعميل '.number_format($booking->depositRefund(), 2).' '.$currency;
         if ((float) $booking->deposit_deducted > 0) {
             $message .= '، وتم خصم '.number_format((float) $booking->deposit_deducted, 2).' '.$currency;
@@ -255,6 +280,8 @@ class BookingController extends Controller
             'status' => BookingStatus::Cancelled,
             'cancelled_at' => now(),
         ]);
+
+        ActivityLog::record('cancelled', "ألغى الحجز #{$booking->id} ({$booking->customer->full_name})", $booking);
 
         return redirect()
             ->route('bookings.show', $booking)

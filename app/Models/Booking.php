@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BookingStatus;
 use App\Enums\InspectionType;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Booking extends Model
 {
+    use RecordsActivity;
+
     protected $fillable = [
         'customer_id',
         'car_id',
@@ -77,6 +80,24 @@ class Booking extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->latest('paid_at')->latest('id');
+    }
+
+    // ===== سجل العمليات =====
+    // الإنشاء يتسجّل تلقائيًا، والباقي (تسليم، استلام، إلغاء...) يتسجّل من الكنترولر بوصف واضح
+    public function activityEvents(): array
+    {
+        return ['created'];
+    }
+
+    public function activityLabel(): string
+    {
+        return "الحجز #{$this->id} ({$this->customer->full_name} — {$this->car->brand} {$this->car->model})";
+    }
+
+    /** @return HasMany<ActivityLog, $this> */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class)->latest('id');
     }
 
     // فحوصات السيارة (تسليم وإرجاع)

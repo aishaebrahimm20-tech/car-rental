@@ -439,4 +439,28 @@
 
         </div>
     </div>
+
+    {{-- ===== سجل الحجز: كل اللي صار فيه بالترتيب ===== --}}
+    @if ($booking->activities->isNotEmpty())
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white fw-bold">
+                <i class="bi bi-clock-history"></i> سجل الحجز
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach ($booking->activities as $log)
+                    <li class="list-group-item d-flex gap-3">
+                        <span class="badge text-bg-{{ $log->eventColor() }} align-self-start mt-1" style="min-width: 90px;">{{ $log->eventLabel() }}</span>
+                        <div class="flex-grow-1">
+                            <div>{{ $log->description }}</div>
+                            @include('activity._changes', ['log' => $log])
+                        </div>
+                        <div class="small text-muted text-nowrap text-start">
+                            <div dir="ltr">{{ $log->created_at->format('Y-m-d H:i') }}</div>
+                            <div>{{ $log->user?->name ?? '—' }}</div>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 @endsection
