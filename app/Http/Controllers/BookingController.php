@@ -22,16 +22,9 @@ class BookingController extends Controller
         $search = $request->query('search');
         $selectedStatus = $request->query('status');
 
-        $bookings = Booking::with(['customer', 'car', 'user'])
+        $bookings = Booking::filter($search, $selectedStatus)
+            ->with(['customer', 'car', 'user'])
             ->withSum('payments', 'amount')   // مجموع المدفوع لكل حجز (باستعلام واحد)
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->whereHas('customer', fn ($c) => $c->where('full_name', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%"))
-                        ->orWhereHas('car', fn ($c) => $c->where('plate_number', 'like', "%{$search}%"));
-                });
-            })
-            ->when($selectedStatus, fn ($query, $status) => $query->where('status', $status))
             // الأحدث حسب تاريخ الاستلام (وبعدين رقم الحجز)
             ->orderByDesc('start_date')
             ->orderByDesc('id')

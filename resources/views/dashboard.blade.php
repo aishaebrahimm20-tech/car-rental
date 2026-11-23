@@ -69,6 +69,13 @@
         </div>
     @endif
 
+    {{-- ===== تنبيه: صيانات موعدها قرّب ===== --}}
+    @if ($maintenanceDue->isNotEmpty())
+        <div class="mt-4">
+            @include('maintenance._due', ['due' => $maintenanceDue])
+        </div>
+    @endif
+
     {{-- ===== مهام اليوم ===== --}}
     @php
         $lists = [

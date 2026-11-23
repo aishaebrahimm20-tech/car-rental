@@ -16,16 +16,7 @@ class CustomerController extends Controller
     {
         $search = $request->query('search');
 
-        $customers = Customer::query()
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('full_name', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%")
-                        ->orWhere('national_id', 'like', "%{$search}%")
-                        ->orWhere('passport_number', 'like', "%{$search}%")
-                        ->orWhere('driving_license_number', 'like', "%{$search}%");
-                });
-            })
+        $customers = Customer::search($search)
             ->latest('id')
             ->paginate(10)
             ->withQueryString();

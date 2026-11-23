@@ -6,6 +6,18 @@
     <title>@yield('title', 'لوحة التحكم') | {{ config('app.name') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    {{-- الطباعة / حفظ PDF: الصفحة بس، من غير القوائم والأزرار --}}
+    <style media="print">
+        @page { size: A4; margin: 10mm; }
+        nav.navbar, aside, .no-print, .pagination, .btn, .alert-dismissible .btn-close { display: none !important; }
+        body { background: #fff !important; }
+        main { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; padding: 0 !important; }
+        .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; break-inside: avoid; }
+        .table-responsive { overflow: visible !important; }
+        a { color: inherit !important; text-decoration: none !important; }
+        .badge { border: 1px solid #adb5bd; }
+    </style>
 </head>
 <body class="bg-body-tertiary">
 
@@ -95,6 +107,10 @@
                             class="nav-link {{ request()->routeIs('bookings.index') && request('status') === 'active' ? 'active' : 'link-body-emphasis' }}">
                             <i class="bi bi-file-earmark-text me-2"></i> العقود الجارية
                             </a>
+                            <a href="{{ route('maintenance.index') }}"
+                            class="nav-link {{ request()->routeIs('maintenance.*') || request()->routeIs('cars.maintenance') ? 'active' : 'link-body-emphasis' }}">
+                            <i class="bi bi-wrench-adjustable me-2"></i> الصيانة
+                            </a>
                             <a href="{{ route('payments.index') }}"
                             class="nav-link {{ request()->routeIs('payments.*') ? 'active' : 'link-body-emphasis' }}">
                             <i class="bi bi-cash-coin me-2"></i> المدفوعات
@@ -142,6 +158,16 @@
                         <button type="button" class="btn-close" aria-label="إغلاق" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
+                {{-- ترويسة تظهر في الطباعة بس --}}
+                <div class="d-none d-print-flex justify-content-between align-items-center border-bottom border-2 border-primary pb-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        @if (config('company.logo'))
+                            <img src="{{ asset('storage/'.config('company.logo')) }}" alt="" style="height: 40px; max-width: 90px; object-fit: contain;">
+                        @endif
+                        <strong class="fs-5 text-primary">{{ config('company.name') }}</strong>
+                    </div>
+                    <div class="small text-muted">طُبع: <span dir="ltr">{{ now()->format('Y-m-d H:i') }}</span> · {{ auth()->user()?->name }}</div>
+                </div>
                 @yield('content')
             </main>
 

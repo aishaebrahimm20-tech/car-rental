@@ -4,11 +4,13 @@ namespace Database\Seeders;
 
 use App\Enums\BookingStatus;
 use App\Enums\CarStatus;
+use App\Enums\MaintenanceType;
 use App\Enums\PaymentMethod;
 use App\Enums\UserRole;
 use App\Models\Booking;
 use App\Models\Car;
 use App\Models\Customer;
+use App\Models\MaintenanceRecord;
 use App\Models\Payment;
 use App\Models\Setting;
 use App\Models\User;
@@ -129,6 +131,59 @@ class DemoSeeder extends Seeder
             ]);
             $this->pay($booking, $booking->total_amount, $start);
             $car->update(['status' => CarStatus::Rented]);
+        }
+
+        $this->seedMaintenance($users->all());
+    }
+
+    // سجل صيانة واقعي: تغيير زيت لكل سيارة + صيانات متفرقة، وكم سيارة موعد زيتها قرّب
+    /** @param  list<int>  $users */
+    private function seedMaintenance(array $users): void
+    {
+        $garages = ['ورشة الهضبة', 'مركز النجم للصيانة', 'ورشة سوق الجمعة', 'الوكيل المعتمد'];
+        $extras = [
+            [MaintenanceType::Tires, 'تبديل 4 إطارات', [900, 1600]],
+            [MaintenanceType::Brakes, 'تبديل فحمات الفرامل الأمامية', [150, 300]],
+            [MaintenanceType::Battery, 'بطارية جديدة 70 أمبير', [280, 420]],
+            [MaintenanceType::Repair, 'إصلاح المكيّف وتعبئة غاز', [200, 450]],
+            [MaintenanceType::Bodywork, 'معالجة خدش في الصدام الخلفي', [150, 350]],
+        ];
+
+        foreach (Car::all() as $index => $car) {
+            // آخر تغيير زيت: قبل 500-4800 كم (كل رابع سيارة قرّب موعدها)
+            $since = $index % 4 === 0 ? fake()->numberBetween(4600, 5200) : fake()->numberBetween(500, 4000);
+            $oilMileage = max(0, (int) round(($car->mileage - $since) / 100) * 100);
+            $oilDate = today()->subDays(fake()->numberBetween(10, 120));
+
+            // تغيير الزيت اللي قبله (تاريخي)
+            MaintenanceRecord::forceCreate([
+                'car_id' => $car->id, 'user_id' => fake()->randomElement($users),
+                'type' => MaintenanceType::OilChange, 'description' => 'زيت 5W-30 + فلتر زيت',
+                'cost' => fake()->randomElement([120, 140, 160]), 'mileage' => max(0, $oilMileage - 5000),
+                'performed_at' => $oilDate->copy()->subMonths(6), 'garage' => fake()->randomElement($garages),
+                'next_due_mileage' => $oilMileage, 'next_due_date' => $oilDate,
+            ]);
+
+            // آخر تغيير زيت
+            MaintenanceRecord::forceCreate([
+                'car_id' => $car->id, 'user_id' => fake()->randomElement($users),
+                'type' => MaintenanceType::OilChange, 'description' => 'زيت 5W-30 + فلتر زيت + فلتر هواء',
+                'cost' => fake()->randomElement([150, 170, 190]), 'mileage' => $oilMileage,
+                'performed_at' => $oilDate, 'garage' => fake()->randomElement($garages),
+                'next_due_mileage' => $oilMileage + 5000, 'next_due_date' => $oilDate->copy()->addMonths(6),
+            ]);
+
+            // صيانة إضافية لبعض السيارات
+            if (fake()->boolean(50)) {
+                [$type, $description, [$min, $max]] = fake()->randomElement($extras);
+                MaintenanceRecord::forceCreate([
+                    'car_id' => $car->id, 'user_id' => fake()->randomElement($users),
+                    'type' => $type, 'description' => $description,
+                    'cost' => fake()->numberBetween($min, $max), 'mileage' => max(0, $car->mileage - fake()->numberBetween(100, 2000)),
+                    'performed_at' => today()->subDays(fake()->numberBetween(3, 55)),
+                    'garage' => fake()->randomElement($garages),
+                ]);
+            }
         }
     }
 

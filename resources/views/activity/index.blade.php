@@ -5,11 +5,18 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><i class="bi bi-clock-history"></i> سجل العمليات</h1>
-        <span class="text-muted small">كل اللي صار في المنظومة: منو، شن، ووقتاش</span>
+        <div class="d-flex gap-2 no-print">
+            <a href="{{ route('export.activity', request()->query()) }}" class="btn btn-outline-success">
+                <i class="bi bi-file-earmark-excel"></i> تصدير Excel
+            </a>
+            <button type="button" onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="bi bi-printer"></i> طباعة / PDF
+            </button>
+        </div>
     </div>
 
     {{-- ===== الفلاتر ===== --}}
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card border-0 shadow-sm mb-4 no-print">
         <div class="card-body">
             <form method="GET" action="{{ route('activity.index') }}" class="row g-2 align-items-end">
                 <div class="col-md-3">

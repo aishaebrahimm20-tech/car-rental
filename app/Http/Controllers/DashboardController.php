@@ -7,6 +7,7 @@ use App\Enums\CarStatus;
 use App\Models\Booking;
 use App\Models\Car;
 use App\Models\Customer;
+use App\Models\MaintenanceRecord;
 use App\Models\Payment;
 
 class DashboardController extends Controller
@@ -48,6 +49,9 @@ class DashboardController extends Controller
                 ->whereDate('end_date', '<', today())
                 ->orderBy('end_date')
                 ->get(),
+
+            // صيانات موعدها قرّب أو فات 🔧
+            'maintenanceDue' => MaintenanceRecord::dueSoon()->with('car')->orderBy('maintenance_records.next_due_date')->get(),
 
             // حجوزات فات موعد استلامها والعميل ما جاش (No-show) ⏰
             'noShows' => Booking::with(['customer', 'car'])

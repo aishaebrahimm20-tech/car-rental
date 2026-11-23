@@ -5,9 +5,16 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">العملاء</h1>
-        <a href="{{ route('customers.create') }}" class="btn btn-primary">
-            <i class="bi bi-person-plus"></i> إضافة عميل
-        </a>
+        <div class="d-flex gap-2">
+            @can('admin')
+                <a href="{{ route('export.customers', request()->query()) }}" class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-excel"></i> تصدير Excel
+                </a>
+            @endcan
+            <a href="{{ route('customers.create') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> إضافة عميل
+            </a>
+        </div>
     </div>
 
     {{-- ===== البحث ===== --}}

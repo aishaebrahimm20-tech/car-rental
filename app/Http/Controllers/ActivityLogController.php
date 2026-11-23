@@ -22,12 +22,8 @@ class ActivityLogController extends Controller
             'to.after_or_equal' => 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.',
         ]);
 
-        $logs = ActivityLog::with('user')
-            ->when($filters['user_id'] ?? null, fn ($q, $id) => $q->where('user_id', $id))
-            ->when($filters['event'] ?? null, fn ($q, $event) => $q->where('event', $event))
-            ->when($filters['from'] ?? null, fn ($q, $from) => $q->whereDate('created_at', '>=', $from))
-            ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('created_at', '<=', $to))
-            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where('description', 'like', "%{$search}%"))
+        $logs = ActivityLog::filter($filters)
+            ->with('user')
             ->latest('id')
             ->paginate(30)
             ->withQueryString();

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use BackedEnum;
 use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -26,6 +27,7 @@ class ActivityLog extends Model
         'login' => ['دخول', 'secondary'],
         'logout' => ['خروج', 'secondary'],
         'login_failed' => ['دخول فاشل', 'warning'],
+        'export' => ['تصدير', 'dark'],
     ];
 
     protected $fillable = [
@@ -117,6 +119,18 @@ class ActivityLog extends Model
         $bookingId = $subject?->getAttribute('booking_id');
 
         return $bookingId ? (int) $bookingId : null;
+    }
+
+    // فلاتر صفحة السجل والتصدير
+    /** @param  array<string, mixed>  $filters */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['user_id'] ?? null, fn ($q, $id) => $q->where('user_id', $id))
+            ->when($filters['event'] ?? null, fn ($q, $event) => $q->where('event', $event))
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->whereDate('created_at', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('created_at', '<=', $to))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where('description', 'like', "%{$search}%"));
     }
 
     /** @return BelongsTo<User, $this> */

@@ -7,11 +7,24 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">سجل المدفوعات</h1>
-        <div class="fs-5">المجموع: <strong class="text-success">{{ number_format($total, 2) }} {{ $currency }}</strong></div>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="fs-5">المجموع: <strong class="text-success">{{ number_format($total, 2) }} {{ $currency }}</strong></div>
+            <div class="d-flex gap-2 no-print">
+                @can('admin')
+                    <a href="{{ route('export.payments', ['from' => $from, 'to' => $to]) }}" class="btn btn-outline-success">
+                        <i class="bi bi-file-earmark-excel"></i> تصدير Excel
+                    </a>
+                @endcan
+                <button type="button" onclick="window.print()" class="btn btn-outline-secondary">
+                    <i class="bi bi-printer"></i> طباعة / PDF
+                </button>
+            </div>
+        </div>
     </div>
+    <div class="d-none d-print-block mb-2">الفترة: <span dir="ltr">{{ $from }}</span> ← <span dir="ltr">{{ $to }}</span></div>
 
     {{-- ===== الفترة ===== --}}
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card border-0 shadow-sm mb-4 no-print">
         <div class="card-body">
             <form method="GET" action="{{ route('payments.index') }}" class="row g-2 align-items-end">
                 <div class="col-md-4">

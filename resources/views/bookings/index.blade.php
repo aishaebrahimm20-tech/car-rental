@@ -5,9 +5,16 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">الحجوزات</h1>
-        <a href="{{ route('bookings.create') }}" class="btn btn-primary">
-            <i class="bi bi-calendar-plus"></i> حجز جديد
-        </a>
+        <div class="d-flex gap-2">
+            @can('admin')
+                <a href="{{ route('export.bookings', request()->query()) }}" class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-excel"></i> تصدير Excel
+                </a>
+            @endcan
+            <a href="{{ route('bookings.create') }}" class="btn btn-primary">
+                <i class="bi bi-calendar-plus"></i> حجز جديد
+            </a>
+        </div>
     </div>
 
     {{-- ===== البحث والتصفية ===== --}}

@@ -18,15 +18,7 @@ class CarController extends Controller
         $search = $request->query('search');
         $selectedStatus = $request->query('status');
 
-        $cars = Car::query()
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('brand', 'like', "%{$search}%")
-                        ->orWhere('model', 'like', "%{$search}%")
-                        ->orWhere('plate_number', 'like', "%{$search}%");
-                });
-            })
-            ->when($selectedStatus, fn ($query, $status) => $query->where('status', $status))
+        $cars = Car::filter($search, $selectedStatus)
             ->latest('id')
             ->paginate(10)
             ->withQueryString();

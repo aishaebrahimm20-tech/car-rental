@@ -127,6 +127,20 @@ class Booking extends Model
         };
     }
 
+    // ===== البحث والفلترة (صفحة الحجوزات والتصدير) =====
+    public function scopeFilter(Builder $query, ?string $search, ?string $status): Builder
+    {
+        return $query
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->whereHas('customer', fn ($c) => $c->where('full_name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%"))
+                        ->orWhereHas('car', fn ($c) => $c->where('plate_number', 'like', "%{$search}%"));
+                });
+            })
+            ->when($status, fn ($query, $status) => $query->where('status', $status));
+    }
+
     // ===== الحجوزات المتداخلة =====
     public function scopeOverlapping(Builder $query, int $carId, $start, $end): Builder
     {

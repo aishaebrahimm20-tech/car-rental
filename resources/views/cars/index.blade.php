@@ -6,9 +6,16 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">السيارات</h1>
         {{-- يتفعّل في المهمة الجاية --}}
-        <a href="{{ route('cars.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-lg"></i> إضافة سيارة
-        </a>
+        <div class="d-flex gap-2">
+            @can('admin')
+                <a href="{{ route('export.cars', request()->query()) }}" class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-excel"></i> تصدير Excel
+                </a>
+            @endcan
+            <a href="{{ route('cars.create') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> إضافة سيارة
+            </a>
+        </div>
     </div>
 
     {{-- ===== البحث والتصفية ===== --}}
@@ -72,6 +79,10 @@
                                 </span>
                             </td>
                                 <td class="text-center text-nowrap">
+                                {{-- سجل الصيانة --}}
+                                <a href="{{ route('cars.maintenance', $car) }}" class="btn btn-sm btn-outline-secondary" title="الصيانة" aria-label="صيانة السيارة">
+                                    <i class="bi bi-wrench-adjustable"></i>
+                                </a>
                                 {{-- زر التعديل (للكل) --}}
                                 <a href="{{ route('cars.edit', $car) }}" class="btn btn-sm btn-outline-primary" title="تعديل">
                                     <i class="bi bi-pencil"></i>

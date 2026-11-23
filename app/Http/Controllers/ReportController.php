@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\BookingStatus;
 use App\Models\Booking;
+use App\Models\MaintenanceRecord;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -51,12 +52,26 @@ class ReportController extends Controller
             ->limit(5)
             ->get();
 
-        // 5) المبالغ المستحقة على العملاء (كل الحجوزات غير الملغية)
+        // مصاريف الصيانة لكل سيارة من الخمسة في نفس الفترة (باش نحسبوا الصافي)
+        $carCosts = MaintenanceRecord::whereDate('performed_at', '>=', $from)->whereDate('performed_at', '<=', $to)
+            ->whereIn('car_id', $topCars->pluck('car_id'))
+            ->selectRaw('car_id, SUM(cost) as total')
+            ->groupBy('car_id')
+            ->pluck('total', 'car_id');
+        foreach ($topCars as $row) {
+            $row->setAttribute('maintenance_cost', (float) ($carCosts[$row->car_id] ?? 0));
+        }
+
+        // 5) مصاريف الصيانة في الفترة، والصافي (المحصّل - الصيانة)
+        $maintenanceCost = (float) MaintenanceRecord::whereDate('performed_at', '>=', $from)->whereDate('performed_at', '<=', $to)->sum('cost');
+        $net = (float) $collected - $maintenanceCost;
+
+        // 6) المبالغ المستحقة على العملاء (كل الحجوزات غير الملغية)
         $outstanding = Booking::where('status', '!=', BookingStatus::Cancelled->value)
             ->withSum('payments', 'amount')
             ->get()
             ->sum(fn (Booking $booking) => $booking->remainingAmount());
 
-        return view('reports.index', compact('from', 'to', 'collected', 'byMethod', 'byStatus', 'topCars', 'outstanding'));
+        return view('reports.index', compact('from', 'to', 'collected', 'byMethod', 'byStatus', 'topCars', 'outstanding', 'maintenanceCost', 'net'));
     }
 }
