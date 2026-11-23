@@ -17,12 +17,12 @@
         <div class="d-flex gap-2 no-print">
             @if ($car->status === \App\Enums\CarStatus::Maintenance)
                 <form method="POST" action="{{ route('cars.release', $car) }}"
-                      onsubmit="return confirm('السيارة رجعت من الورشة وجاهزة للحجز؟');">
+                      data-confirm="السيارة رجعت من الورشة وجاهزة للحجز؟">
                     @csrf
                     <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle"></i> رجعت من الصيانة</button>
                 </form>
             @endif
-            <button type="button" onclick="window.print()" class="btn btn-outline-secondary">
+            <button type="button" data-print class="btn btn-outline-secondary">
                 <i class="bi bi-printer"></i> طباعة
             </button>
             <a href="{{ route('maintenance.index') }}" class="btn btn-outline-secondary">
@@ -176,7 +176,7 @@
                                     <div class="fw-bold">{{ number_format((float) $record->cost, 2) }} {{ $currency }}</div>
                                     @can('admin')
                                         <form method="POST" action="{{ route('maintenance.destroy', $record) }}" class="no-print"
-                                              onsubmit="return confirm('حذف سجل الصيانة هذا؟');">
+                                              data-confirm="حذف سجل الصيانة هذا؟">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-link text-danger p-0" aria-label="حذف سجل الصيانة">
@@ -200,7 +200,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // لما تختار النوع، نقترحوا الموعد الجاي (زيت: +5000 كم أو 6 شهور...) لو الخانات فاضية
         (() => {
             const type = document.getElementById('type');

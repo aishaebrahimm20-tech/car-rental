@@ -15,7 +15,7 @@
                         <i class="bi bi-file-earmark-excel"></i> تصدير Excel
                     </a>
                 @endcan
-                <button type="button" onclick="window.print()" class="btn btn-outline-secondary">
+                <button type="button" data-print class="btn btn-outline-secondary">
                     <i class="bi bi-printer"></i> طباعة / PDF
                 </button>
             </div>
@@ -62,7 +62,7 @@
                 <tbody>
                     @forelse ($payments as $payment)
                         <tr>
-                            <td dir="ltr" style="text-align: right;">{{ $payment->paid_at->format('Y-m-d') }}</td>
+                            <td class="text-start" dir="ltr">{{ $payment->paid_at->format('Y-m-d') }}</td>
                             <td><a href="{{ route('bookings.show', $payment->booking) }}">#{{ $payment->booking_id }}</a></td>
                             <td>{{ $payment->booking->customer->full_name }}</td>
                             <td class="fw-bold">{{ number_format($payment->amount, 2) }} {{ $currency }}</td>

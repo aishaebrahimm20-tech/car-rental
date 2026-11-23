@@ -47,7 +47,7 @@
                     @foreach ($previous->photos as $photo)
                         <a href="{{ $photo->url() }}" target="_blank" title="{{ $photo->label() }}">
                             <img src="{{ $photo->url() }}" alt="{{ $photo->label() }}" loading="lazy"
-                                 class="rounded border" style="width: 88px; height: 66px; object-fit: cover;">
+                                 class="thumb-88 rounded border">
                         </a>
                     @endforeach
                 </div>
@@ -161,7 +161,7 @@
 @endsection
 
 @push('scripts')
-    <style>
+    <style nonce="{{ Vite::cspNonce() }}">
         .photo-slot {
             position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
             aspect-ratio: 4 / 3; width: 100%; border: 2px dashed #adb5bd; border-radius: .5rem;
@@ -179,7 +179,7 @@
         .photo-slot.has-photo .photo-empty { visibility: hidden; }
         div:has(> input[data-photo]:focus-visible) > .photo-slot { outline: 3px solid #0a58ca; outline-offset: 2px; }
     </style>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // تصغير الصور في المتصفح قبل الرفع: صورة الموبايل (4-8 ميغا) تولّي تقريبًا 300 كيلو
         // يسرّع الرفع على النت الضعيف، ويوفّر مساحة الجهاز، وما يتعداش حدود PHP
         (() => {

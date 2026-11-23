@@ -108,7 +108,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     // حساب المبلغ المتوقع مباشرة وانتي تختاري
     document.addEventListener('DOMContentLoaded', () => {
         const car      = document.getElementById('car_id');

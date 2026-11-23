@@ -62,10 +62,10 @@
                     <div class="card-body p-4">
                         <div class="text-center border rounded-3 bg-body-tertiary p-3 mb-3">
                             @if ($company['logo'])
-                                <img src="{{ asset('storage/'.$company['logo']) }}" alt="شعار الشركة الحالي"
-                                     style="max-height: 110px; max-width: 100%;">
+                                <img class="logo-login" src="{{ asset('storage/'.$company['logo']) }}" alt="شعار الشركة الحالي"
+                                    >
                             @else
-                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                <i class="fs-icon-xl bi bi-image text-muted"></i>
                                 <div class="small text-muted">لا يوجد شعار</div>
                             @endif
                         </div>

@@ -6,7 +6,7 @@
     <title>تقرير فحص السيارة - الحجز #{{ $booking->id }} | {{ config('company.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <style>
+    <style nonce="{{ Vite::cspNonce() }}">
         @page { size: A4 portrait; margin: 10mm; }
         body { background: #e9ecef; }
 
@@ -78,7 +78,7 @@
 <body>
 
     <div class="no-print text-center my-3 d-flex justify-content-center gap-2">
-        <button type="button" onclick="window.print()" class="btn btn-primary">
+        <button type="button" data-print class="btn btn-primary">
             <i class="bi bi-printer"></i> طباعة
         </button>
         <a href="{{ route('bookings.show', $booking) }}" class="btn btn-outline-secondary">
@@ -111,8 +111,8 @@
         <div class="doc-head">
             <div class="d-flex align-items-center gap-3">
                 @if (config('company.logo'))
-                    <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
-                         style="height: 56px; max-width: 120px; object-fit: contain;">
+                    <img class="logo-h56" src="{{ asset('storage/'.config('company.logo')) }}" alt=""
+                        >
                 @endif
                 <div>
                     <div class="company">{{ config('company.name') }}</div>
@@ -134,18 +134,18 @@
         {{-- ===== السيارة والعميل ===== --}}
         <div class="two-col">
             <div class="box">
-                <div class="sec-title" style="margin-top: 0;">السيارة</div>
+                <div class="mt-0 sec-title">السيارة</div>
                 <div class="kv">
                     <div class="k">السيارة</div><div class="v">{{ $car->brand }} {{ $car->model }} ({{ $car->year }})</div>
-                    <div class="k">رقم اللوحة</div><div class="v" dir="ltr" style="text-align: right;">{{ $car->plate_number }}</div>
+                    <div class="k">رقم اللوحة</div><div class="text-start v" dir="ltr">{{ $car->plate_number }}</div>
                     <div class="k">اللون</div><div class="v">{{ $car->color ?: '—' }}</div>
                 </div>
             </div>
             <div class="box">
-                <div class="sec-title" style="margin-top: 0;">العميل والفترة</div>
+                <div class="mt-0 sec-title">العميل والفترة</div>
                 <div class="kv">
                     <div class="k">العميل</div><div class="v">{{ $customer->full_name }}</div>
-                    <div class="k">الهاتف</div><div class="v" dir="ltr" style="text-align: right;">{{ $customer->phone }}</div>
+                    <div class="k">الهاتف</div><div class="text-start v" dir="ltr">{{ $customer->phone }}</div>
                     <div class="k">الفترة</div>
                     <div class="v"><span dir="ltr">{{ $booking->start_date->format('Y-m-d') }}</span> ← <span dir="ltr">{{ $booking->end_date->format('Y-m-d') }}</span></div>
                 </div>
@@ -159,7 +159,7 @@
             <tr>
                 <td>وقت الفحص</td>
                 @foreach ($checks as $check)
-                    <td dir="ltr" style="text-align: right;">{{ $check?->created_at->format('Y-m-d H:i') ?? '—' }}</td>
+                    <td class="text-start" dir="ltr">{{ $check?->created_at->format('Y-m-d H:i') ?? '—' }}</td>
                 @endforeach
             </tr>
             <tr>

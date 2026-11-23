@@ -74,7 +74,7 @@
 
                         @if ($booking->cancelled_at)
                             <dt class="col-sm-4 text-muted fw-normal">تاريخ الإلغاء</dt>
-                            <dd class="col-sm-8" dir="ltr" style="text-align: right;">{{ $booking->cancelled_at->format('Y-m-d H:i') }}</dd>
+                            <dd class="text-start col-sm-8" dir="ltr">{{ $booking->cancelled_at->format('Y-m-d H:i') }}</dd>
                         @endif
 
                         <dt class="col-sm-4 text-muted fw-normal">سُجّل بواسطة</dt>
@@ -131,7 +131,7 @@
                             </div>
                         @else
                             <form method="POST" action="{{ route('bookings.cancel', $booking) }}"
-                                onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الحجز؟');">
+                                data-confirm="هل أنت متأكد من إلغاء هذا الحجز؟">
                                 @csrf
                                 <button type="submit" class="btn btn-outline-danger w-100">
                                     <i class="bi bi-x-circle"></i> إلغاء الحجز
@@ -215,7 +215,7 @@
                                             <span class="badge text-bg-success"><i class="bi bi-check2"></i> تم</span>
                                             @can('admin')
                                                 <form method="POST" action="{{ route('inspections.destroy', [$booking, $check]) }}"
-                                                      onsubmit="return confirm('حذف {{ $type->label() }} وكل صوره نهائيًا؟');">
+                                                      data-confirm="حذف {{ $type->label() }} وكل صوره نهائيًا؟">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-link text-danger p-0 ms-1" aria-label="حذف {{ $type->label() }}">
@@ -271,7 +271,7 @@
                                     <dd class="col-6">{{ $booking->deposit_notes }}</dd>
                                 @endif
                                 <dt class="col-6 text-muted fw-normal">تاريخ التسوية</dt>
-                                <dd class="col-6 mb-0" dir="ltr" style="text-align: right;">{{ $booking->deposit_settled_at->format('Y-m-d H:i') }}</dd>
+                                <dd class="text-start col-6 mb-0" dir="ltr">{{ $booking->deposit_settled_at->format('Y-m-d H:i') }}</dd>
                             @endif
                         </dl>
 
@@ -292,7 +292,7 @@
                                 @error('deposit_notes') <div class="invalid-feedback mb-2">{{ $message }}</div> @enderror
 
                                 <button type="submit" class="btn btn-outline-success w-100"
-                                        onclick="return confirm('تأكيد تسوية التأمين؟ لا يمكن التراجع عنها.');">
+                                        data-confirm="تأكيد تسوية التأمين؟ لا يمكن التراجع عنها.">
                                     <i class="bi bi-check2-circle"></i> تسوية التأمين وإرجاعه للعميل
                                 </button>
                             </form>
@@ -364,7 +364,7 @@
                         <tbody>
                             @foreach ($booking->payments as $payment)
                                 <tr>
-                                    <td dir="ltr" style="text-align: right;">{{ $payment->paid_at->format('Y-m-d') }}</td>
+                                    <td class="text-start" dir="ltr">{{ $payment->paid_at->format('Y-m-d') }}</td>
                                     <td class="fw-bold">{{ number_format($payment->amount, 2) }} {{ config('company.currency') }}</td>
                                     <td>{{ $payment->method->label() }}</td>
                                     <td class="small text-muted">{{ $payment->user->name }}</td>
@@ -376,7 +376,7 @@
                                         </a>
                                         @can('admin')
                                             <form method="POST" action="{{ route('bookings.payments.destroy', [$booking, $payment]) }}"
-                                                  class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذه الدفعة؟');">
+                                                  class="d-inline" data-confirm="هل أنت متأكد من حذف هذه الدفعة؟">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف" aria-label="حذف الدفعة">
@@ -449,7 +449,7 @@
             <ul class="list-group list-group-flush">
                 @foreach ($booking->activities as $log)
                     <li class="list-group-item d-flex gap-3">
-                        <span class="badge text-bg-{{ $log->eventColor() }} align-self-start mt-1" style="min-width: 90px;">{{ $log->eventLabel() }}</span>
+                        <span class="minw-90 badge text-bg-{{ $log->eventColor() }} align-self-start mt-1">{{ $log->eventLabel() }}</span>
                         <div class="flex-grow-1">
                             <div>{{ $log->description }}</div>
                             @include('activity._changes', ['log' => $log])

@@ -9,7 +9,7 @@
             <a href="{{ route('export.activity', request()->query()) }}" class="btn btn-outline-success">
                 <i class="bi bi-file-earmark-excel"></i> تصدير Excel
             </a>
-            <button type="button" onclick="window.print()" class="btn btn-outline-secondary">
+            <button type="button" data-print class="btn btn-outline-secondary">
                 <i class="bi bi-printer"></i> طباعة / PDF
             </button>
         </div>
@@ -66,17 +66,17 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th style="width: 150px;">الوقت</th>
-                        <th style="width: 140px;">المستخدم</th>
-                        <th style="width: 130px;">العملية</th>
+                        <th class="col-w-150">الوقت</th>
+                        <th class="col-w-140">المستخدم</th>
+                        <th class="col-w-130">العملية</th>
                         <th>التفاصيل</th>
-                        <th style="width: 120px;">IP</th>
+                        <th class="col-w-120">IP</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($logs as $log)
                         <tr>
-                            <td dir="ltr" style="text-align: right;" class="small">
+                            <td dir="ltr" class="text-start small">
                                 {{ $log->created_at->format('Y-m-d H:i') }}
                                 <div class="text-muted">{{ $log->created_at->diffForHumans() }}</div>
                             </td>

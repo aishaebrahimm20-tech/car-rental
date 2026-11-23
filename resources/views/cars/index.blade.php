@@ -27,7 +27,7 @@
                            placeholder="ابحث بالماركة أو الموديل أو رقم اللوحة...">
                 </div>
                 <div class="col-md-3">
-                    <select name="status" class="form-select" aria-label="تصفية حسب الحالة" onchange="this.form.submit()">
+                    <select name="status" class="form-select" aria-label="تصفية حسب الحالة" data-autosubmit>
                         <option value="">كل الحالات</option>
                         @foreach ($statuses as $status)
                             <option value="{{ $status->value }}" @selected($selectedStatus === $status->value)>
@@ -91,7 +91,7 @@
                                 {{-- زر الحذف (للمدير بس) --}}
                                 @can('admin')
                                     <form method="POST" action="{{ route('cars.destroy', $car) }}" class="d-inline"
-                                        onsubmit="return confirm('هل أنت متأكد من حذف هذه السيارة؟');">
+                                        data-confirm="هل أنت متأكد من حذف هذه السيارة؟">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">

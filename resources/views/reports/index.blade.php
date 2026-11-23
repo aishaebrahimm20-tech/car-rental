@@ -7,7 +7,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">التقارير</h1>
-        <button type="button" onclick="window.print()" class="btn btn-outline-secondary no-print">
+        <button type="button" data-print class="btn btn-outline-secondary no-print">
             <i class="bi bi-printer"></i> طباعة / حفظ PDF
         </button>
     </div>

@@ -8,7 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{-- الطباعة / حفظ PDF: الصفحة بس، من غير القوائم والأزرار --}}
-    <style media="print">
+    <style media="print" nonce="{{ Vite::cspNonce() }}">
         @page { size: A4; margin: 10mm; }
         nav.navbar, aside, .no-print, .pagination, .btn, .alert-dismissible .btn-close { display: none !important; }
         body { background: #fff !important; }
@@ -34,7 +34,7 @@
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ route('dashboard') }}">
                 @if (config('company.logo'))
                     <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
-                         class="bg-white rounded p-1" style="height: 34px; max-width: 90px; object-fit: contain;">
+                         class="logo-h34 bg-white rounded p-1">
                 @else
                     <i class="bi bi-car-front-fill"></i>
                 @endif
@@ -167,7 +167,7 @@
                 <div class="d-none d-print-flex justify-content-between align-items-center border-bottom border-2 border-primary pb-2 mb-3">
                     <div class="d-flex align-items-center gap-2">
                         @if (config('company.logo'))
-                            <img src="{{ asset('storage/'.config('company.logo')) }}" alt="" style="height: 40px; max-width: 90px; object-fit: contain;">
+                            <img class="logo-h40" src="{{ asset('storage/'.config('company.logo')) }}" alt="">
                         @endif
                         <strong class="fs-5 text-primary">{{ config('company.name') }}</strong>
                     </div>

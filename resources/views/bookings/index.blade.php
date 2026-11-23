@@ -26,7 +26,7 @@
                            placeholder="ابحث باسم العميل أو هاتفه أو رقم لوحة السيارة...">
                 </div>
                 <div class="col-md-3">
-                    <select name="status" class="form-select" aria-label="تصفية حسب الحالة" onchange="this.form.submit()">
+                    <select name="status" class="form-select" aria-label="تصفية حسب الحالة" data-autosubmit>
                         <option value="">كل الحالات</option>
                         @foreach ($statuses as $status)
                             <option value="{{ $status->value }}" @selected($selectedStatus === $status->value)>
@@ -71,14 +71,14 @@
                             </td>
                             <td>
                                 <div class="fw-bold">{{ $booking->customer->full_name }}</div>
-                                <div class="small text-muted" dir="ltr" style="text-align: right;">{{ $booking->customer->phone }}</div>
+                                <div class="text-start small text-muted" dir="ltr">{{ $booking->customer->phone }}</div>
                             </td>
                             <td>
                                 <div>{{ $booking->car->brand }} {{ $booking->car->model }}</div>
                                 <span class="badge text-bg-light border" dir="ltr">{{ $booking->car->plate_number }}</span>
                             </td>
-                            <td dir="ltr" style="text-align: right;">{{ $booking->start_date->format('Y-m-d') }}</td>
-                            <td dir="ltr" style="text-align: right;">{{ $booking->end_date->format('Y-m-d') }}</td>
+                            <td class="text-start" dir="ltr">{{ $booking->start_date->format('Y-m-d') }}</td>
+                            <td class="text-start" dir="ltr">{{ $booking->end_date->format('Y-m-d') }}</td>
                             <td>{{ $booking->days }}</td>
                             <td class="text-nowrap">{{ number_format($booking->total_amount, 2) }} {{ config('company.currency') }}</td>
                             <td>

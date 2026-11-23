@@ -83,7 +83,7 @@
                                 {{-- زر الحذف (للمدير بس) --}}
                                 @can('admin')
                                     <form method="POST" action="{{ route('customers.destroy', $customer) }}" class="d-inline"
-                                        onsubmit="return confirm('هل أنت متأكد من حذف هذا العميل؟');">
+                                        data-confirm="هل أنت متأكد من حذف هذا العميل؟">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">

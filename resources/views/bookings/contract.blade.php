@@ -6,7 +6,7 @@
     <title>عقد تأجير رقم {{ $number }} | {{ config('company.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <style>
+    <style nonce="{{ Vite::cspNonce() }}">
         /* ورقة A4 بالطول دايمًا، وهوامش ثابتة */
         @page { size: A4 portrait; margin: 10mm; }
 
@@ -82,7 +82,7 @@
 
     {{-- أزرار (ما تظهرش في الطباعة) --}}
     <div class="no-print text-center my-3 d-flex justify-content-center gap-2">
-        <button type="button" onclick="window.print()" class="btn btn-primary">
+        <button type="button" data-print class="btn btn-primary">
             <i class="bi bi-printer"></i> طباعة
         </button>
         <a href="{{ route('bookings.show', $booking) }}" class="btn btn-outline-secondary">
@@ -100,8 +100,8 @@
         <div class="doc-head">
             <div class="d-flex align-items-center gap-3">
                 @if (config('company.logo'))
-                    <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
-                         style="height: 60px; max-width: 120px; object-fit: contain;">
+                    <img class="logo-h60" src="{{ asset('storage/'.config('company.logo')) }}" alt=""
+                        >
                 @endif
                 <div>
                 <div class="company">{{ config('company.name') }}</div>
@@ -127,7 +127,7 @@
                 <div class="kv">
                     <div class="k">الاسم</div><div class="v">{{ config('company.name') }}</div>
                     <div class="k">العنوان</div><div class="v">{{ config('company.address') ?: '—' }}</div>
-                    <div class="k">الهاتف</div><div class="v" dir="ltr" style="text-align: right;">{{ config('company.phone') ?: '—' }}</div>
+                    <div class="k">الهاتف</div><div class="text-start v" dir="ltr">{{ config('company.phone') ?: '—' }}</div>
                 </div>
             </div>
             <div class="box">
@@ -135,11 +135,11 @@
                 <div class="kv">
                     <div class="k">الاسم الكامل</div><div class="v">{{ $customer->full_name }}</div>
                     <div class="k">{{ $customer->national_id ? 'الرقم الوطني' : 'جواز السفر' }}</div>
-                    <div class="v" dir="ltr" style="text-align: right;">{{ $customer->national_id ?? $customer->passport_number }}</div>
+                    <div class="text-start v" dir="ltr">{{ $customer->national_id ?? $customer->passport_number }}</div>
                     <div class="k">رخصة القيادة</div>
                     <div class="v"><span dir="ltr">{{ $customer->driving_license_number }}</span>
                         <span class="text-muted fw-normal">(حتى <span dir="ltr">{{ $customer->driving_license_expiry->format('Y-m-d') }}</span>)</span></div>
-                    <div class="k">الهاتف</div><div class="v" dir="ltr" style="text-align: right;">{{ $customer->phone }}</div>
+                    <div class="k">الهاتف</div><div class="text-start v" dir="ltr">{{ $customer->phone }}</div>
                     <div class="k">العنوان</div><div class="v">{{ $customer->address ?? '—' }}</div>
                 </div>
             </div>
@@ -151,15 +151,15 @@
                 <div class="sec-title">بيانات السيارة</div>
                 <div class="kv">
                     <div class="k">السيارة</div><div class="v">{{ $car->brand }} {{ $car->model }} — {{ $car->year }}</div>
-                    <div class="k">رقم اللوحة</div><div class="v" dir="ltr" style="text-align: right;">{{ $car->plate_number }}</div>
+                    <div class="k">رقم اللوحة</div><div class="text-start v" dir="ltr">{{ $car->plate_number }}</div>
                     <div class="k">اللون</div><div class="v">{{ $car->color ?? '—' }}</div>
                 </div>
             </div>
             <div class="box">
                 <div class="sec-title">مدة الإيجار</div>
                 <div class="kv">
-                    <div class="k">من تاريخ</div><div class="v" dir="ltr" style="text-align: right;">{{ $booking->start_date->format('Y-m-d') }}</div>
-                    <div class="k">إلى تاريخ</div><div class="v" dir="ltr" style="text-align: right;">{{ $booking->end_date->format('Y-m-d') }}</div>
+                    <div class="k">من تاريخ</div><div class="text-start v" dir="ltr">{{ $booking->start_date->format('Y-m-d') }}</div>
+                    <div class="k">إلى تاريخ</div><div class="text-start v" dir="ltr">{{ $booking->end_date->format('Y-m-d') }}</div>
                     <div class="k">عدد الأيام</div><div class="v">{{ $booking->days }} يوم</div>
                 </div>
             </div>
@@ -204,12 +204,12 @@
             <tr>
                 <td>ملاحظات (خدوش، أضرار)</td>
                 @foreach ($checks as $check)
-                    <td style="text-align: right;">
+                    <td class="text-start">
                         @if ($check)
                             {{ \Illuminate\Support\Str::limit($check->notes ?: 'لا توجد ملاحظات', 90) }}
-                            <span class="muted" style="color: #6c757d;">(فحص مصوّر)</span>
+                            <span class="text-secondary muted">(فحص مصوّر)</span>
                         @else
-                            <span class="blank" style="min-width: 95%;"></span>
+                            <span class="minw-95p blank"></span>
                         @endif
                     </td>
                 @endforeach

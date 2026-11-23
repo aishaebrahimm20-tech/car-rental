@@ -23,3 +23,21 @@ input[type="password"]::-ms-clear {
 .navbar.bg-primary {
     background-color: #0a58ca !important;
 }
+
+/* ===== كلاسات بدل style="" (باش سياسة CSP تمنع أي CSS مدسوس داخل الصفحات) ===== */
+.fs-icon-xl { font-size: 3rem; }
+.thumb-88 { width: 88px; height: 66px; object-fit: cover; }
+.col-w-120 { width: 120px; }
+.col-w-130 { width: 130px; }
+.col-w-140 { width: 140px; }
+.col-w-150 { width: 150px; }
+.minw-90 { min-width: 90px; }
+.minw-95p { min-width: 95%; }
+.mw-420 { max-width: 420px; }
+.logo-preview { max-height: 80px; max-width: 200px; object-fit: contain; }
+.logo-login { max-height: 110px; max-width: 100%; }
+.logo-h34 { height: 34px; max-width: 90px; object-fit: contain; }
+.logo-h40 { height: 40px; max-width: 90px; object-fit: contain; }
+.logo-h48 { height: 48px; max-width: 100px; object-fit: contain; }
+.logo-h56 { height: 56px; max-width: 120px; object-fit: contain; }
+.logo-h60 { height: 60px; max-width: 120px; object-fit: contain; }

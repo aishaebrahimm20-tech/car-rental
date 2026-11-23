@@ -13,7 +13,7 @@
                     <i class="bi bi-file-earmark-excel"></i> تصدير Excel
                 </a>
             @endcan
-            <button type="button" onclick="window.print()" class="btn btn-outline-secondary">
+            <button type="button" data-print class="btn btn-outline-secondary">
                 <i class="bi bi-printer"></i> طباعة / PDF
             </button>
         </div>
@@ -26,7 +26,7 @@
     {{-- ===== إضافة صيانة: نختاروا السيارة ===== --}}
     <div class="card border-0 shadow-sm mb-4 no-print">
         <div class="card-body">
-            <form method="GET" onsubmit="if (this.car.value) { window.location = this.car.value; } return false;" class="row g-2 align-items-end">
+            <form method="GET" data-navigate="car" class="row g-2 align-items-end">
                 <div class="col-md-9">
                     <label for="car" class="form-label fw-semibold"><i class="bi bi-plus-circle"></i> تسجيل صيانة جديدة لسيارة</label>
                     <select id="car" name="car" class="form-select" required>
@@ -131,7 +131,7 @@
                 <tbody>
                     @forelse ($records as $record)
                         <tr>
-                            <td dir="ltr" style="text-align: right;">{{ $record->performed_at->format('Y-m-d') }}</td>
+                            <td class="text-start" dir="ltr">{{ $record->performed_at->format('Y-m-d') }}</td>
                             <td>
                                 <a href="{{ route('cars.maintenance', $record->car_id) }}" class="text-decoration-none">{{ $record->car->brand }} {{ $record->car->model }}</a>
                                 <div><span class="badge text-bg-light border" dir="ltr">{{ $record->car->plate_number }}</span></div>

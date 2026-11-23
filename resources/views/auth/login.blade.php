@@ -9,15 +9,15 @@
 <body class="bg-body-tertiary">
 
         <main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
-        <div class="card border-0 shadow-sm w-100" style="max-width: 420px;">
+        <div class="mw-420 card border-0 shadow-sm w-100">
             <div class="card-body p-4 p-md-5">
 
                 <div class="text-center mb-4">
                     @if (config('company.logo'))
-                        <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
-                             style="max-height: 80px; max-width: 200px; object-fit: contain;">
+                        <img class="logo-preview" src="{{ asset('storage/'.config('company.logo')) }}" alt=""
+                            >
                     @else
-                        <i class="bi bi-car-front-fill text-primary" style="font-size: 3rem;"></i>
+                        <i class="fs-icon-xl bi bi-car-front-fill text-primary"></i>
                     @endif
                     <h1 class="h4 fw-bold mt-2">{{ config('company.name') }}</h1>
                     <p class="text-muted mb-0">سجّل الدخول للمتابعة</p>

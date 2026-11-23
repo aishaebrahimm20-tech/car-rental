@@ -6,7 +6,7 @@
     <title>إيصال {{ $number }} | {{ config('company.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <style>
+    <style nonce="{{ Vite::cspNonce() }}">
         /* ورقة A4 فيها نسختين من الإيصال، بينهم خط قص */
         @page { size: A4 portrait; margin: 8mm; }
         body { background: #e9ecef; }
@@ -60,7 +60,7 @@
 <body>
 
     <div class="no-print text-center my-3 d-flex justify-content-center gap-2">
-        <button type="button" onclick="window.print()" class="btn btn-primary">
+        <button type="button" data-print class="btn btn-primary">
             <i class="bi bi-printer"></i> طباعة
         </button>
         <a href="{{ route('bookings.show', $booking) }}" class="btn btn-outline-secondary">
@@ -81,8 +81,8 @@
                 <div class="r-head">
                     <div class="d-flex align-items-center gap-2">
                         @if (config('company.logo'))
-                            <img src="{{ asset('storage/'.config('company.logo')) }}" alt=""
-                                 style="height: 48px; max-width: 100px; object-fit: contain;">
+                            <img class="logo-h48" src="{{ asset('storage/'.config('company.logo')) }}" alt=""
+                                >
                         @endif
                         <div>
                             <div class="company">{{ config('company.name') }}</div>

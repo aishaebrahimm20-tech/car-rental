@@ -106,3 +106,27 @@ it('فحص الأمان يكشف كلمات السر التجريبية', functi
         ->expectsOutputToContain('admin@carrental.ly')
         ->assertExitCode(1);
 });
+
+it('CSP صارمة: من غير unsafe-inline، والأكواد داخل الصفحة عندها nonce', function () {
+    $response = $this->actingAs($this->admin)->get(route('maintenance.index'));
+
+    $csp = $response->headers->get('Content-Security-Policy');
+    preg_match("/'nonce-([^']+)'/", $csp, $match);
+
+    expect($csp)->not->toContain('unsafe-inline')
+        ->and($match[1] ?? null)->not->toBeNull();
+
+    // ما فيش style="" ولا onclick داخل الصفحة
+    $html = $response->getContent();
+    expect($html)->not->toMatch('/\sstyle="/')
+        ->not->toMatch('/\son(click|submit|change)="/');
+});
+
+it('ما يبعتش كوكي XSRF-TOKEN، وصفحات التحويل فاضية', function () {
+    $response = $this->get('/login');
+    expect(collect($response->headers->getCookies())->map->getName())->not->toContain('XSRF-TOKEN');
+
+    $redirect = $this->get(route('dashboard'));
+    $redirect->assertRedirect(route('login'));
+    expect($redirect->getContent())->toBe('');
+});
