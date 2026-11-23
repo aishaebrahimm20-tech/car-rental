@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -28,7 +29,10 @@ class UserController extends Controller
     // حفظ المستخدم الجديد (كلمة المرور تتشفّر تلقائيًا من الموديل)
     public function store(UserRequest $request)
     {
-        User::create($request->validated());
+        // كلمة المرور اللي حطها المدير مؤقتة: الموظف يغيّرها أول ما يدخل (المدير ما يعرفهاش بعدها)
+        User::create($request->validated())
+            ->forceFill(['must_change_password' => true])
+            ->save();
 
         return redirect()
             ->route('users.index')
@@ -62,7 +66,18 @@ class UserController extends Controller
                 ->with('error', 'لا يمكنك إيقاف حسابك أو تغيير دورك بنفسك.');
         }
 
+        $passwordReset = isset($data['password']);
         $user->update($data);
+
+        if (! $isSelf && $passwordReset) {
+            // المدير عيّن كلمة مرور جديدة لموظف ← مؤقتة، يغيّرها أول دخول
+            $user->forceFill(['must_change_password' => true])->save();
+        }
+
+        // لو الحساب توقف أو تغيّرت كلمة مروره ← نطلعوه من كل الأجهزة
+        if (! $isSelf && ($passwordReset || ! $user->is_active)) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
 
         return redirect()
             ->route('users.index')

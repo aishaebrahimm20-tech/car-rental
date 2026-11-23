@@ -33,6 +33,7 @@ class User extends Authenticatable
             'password' => 'hashed',   // كلمة المرور تتشفّر تلقائيًا 🔒
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',   // كلمة مرور مؤقتة (ما تتعبّاش من النماذج، forceFill بس)
         ];
     }
 

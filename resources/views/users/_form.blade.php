@@ -49,11 +49,11 @@
         </label>
         <input type="password" id="password" name="password" dir="ltr" autocomplete="new-password"
                class="form-control @error('password') is-invalid @enderror">
-        @if ($user->exists)
-            <div class="form-text">اتركها فارغة إذا لا تريد تغييرها.</div>
-        @else
-            <div class="form-text">8 أحرف على الأقل، وتحتوي على حروف وأرقام.</div>
-        @endif
+        <div class="form-text">
+            @if ($user->exists) اتركها فارغة إذا لا تريد تغييرها. @endif
+            {{ \App\Support\PasswordPolicy::MESSAGE }}
+            <br><i class="bi bi-info-circle"></i> كلمة المرور مؤقتة: المستخدم حيغيّرها بنفسه أول ما يدخل.
+        </div>
         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 

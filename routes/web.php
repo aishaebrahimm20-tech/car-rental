@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BookingContractController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CarController;
@@ -20,7 +21,8 @@ use Illuminate\Support\Facades\Route;
 // ===== صفحات الزوار =====
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1');
+    // حماية إضافية من الإغراق: 10 طلبات في الدقيقة لكل جهاز (والقفل الحقيقي 5 محاولات لكل بريد في LoginController)
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
 });
 
 // ===== الصفحات المحمية =====
@@ -48,6 +50,10 @@ Route::middleware('auth')->group(function () {
     Route::get('bookings/{booking}/inspections/{type}/create', [InspectionController::class, 'create'])->name('inspections.create');
     Route::post('bookings/{booking}/inspections/{type}', [InspectionController::class, 'store'])->name('inspections.store');
     Route::get('inspection-photos/{photo}', [InspectionController::class, 'photo'])->name('inspections.photo');
+
+    // تغيير كلمة المرور (للمستخدم نفسه)
+    Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('password', [PasswordController::class, 'update'])->name('password.update')->middleware('throttle:6,1');
 
     // الصيانة
     Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');

@@ -57,6 +57,11 @@
                             <li><span class="dropdown-item-text small text-muted">{{ auth()->user()->role->label() }}</span></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
+                                <a href="{{ route('password.edit') }}" class="dropdown-item">
+                                    <i class="bi bi-shield-lock"></i> تغيير كلمة المرور
+                                </a>
+                            </li>
+                            <li>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="dropdown-item text-danger">

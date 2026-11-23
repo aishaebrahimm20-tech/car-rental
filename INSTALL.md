@@ -60,6 +60,10 @@ APP_NAME="منظومة تأجير السيارات"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=http://localhost
+LOG_LEVEL=warning
+
+SESSION_ENCRYPT=true
+SESSION_LIFETIME=120
 
 APP_LOCALE=ar
 APP_FALLBACK_LOCALE=en
@@ -97,11 +101,24 @@ php artisan app:create-admin
 <VirtualHost *:80>
     DocumentRoot "C:/car-rental/public"
     <Directory "C:/car-rental/public">
+        Options -Indexes
         AllowOverride All
         Require all granted
     </Directory>
 </VirtualHost>
 ```
+
+**تقوية Apache:** في `C:\xampp\apache\conf\httpd.conf` تأكد من السطرين (أضفهم لو مش موجودين):
+
+```apache
+ServerTokens Prod
+ServerSignature Off
+```
+
+وفي `C:\xampp\php\php.ini` غيّر `expose_php = On` إلى `expose_php = Off`.
+
+> 🔒 **phpMyAdmin:** امنعه من أجهزة الشبكة. في `C:\xampp\apache\conf\extra\httpd-xampp.conf` داخل قسم `phpmyadmin` خلّي `Require local`.
+> وحط كلمة سر لمستخدم MySQL `root` (وعدّل `DB_PASSWORD` في `.env` بنفسها).
 
 أعد تشغيل Apache من XAMPP (Stop ثم Start)، وافتح المتصفح على: **http://localhost** ✅
 
@@ -141,10 +158,41 @@ php artisan backup:run
 
 ---
 
+## 🔒 فحص الأمان (إلزامي قبل التسليم)
+
+```bat
+php artisan app:security-check
+```
+
+يفحص: وضع التشغيل، التصحيح، كلمات السر التجريبية، الحسابات التجريبية، النسخ الاحتياطي، HTTPS، والملفات.
+**لازم ما يطلعش ولا ✘ أحمر.** الـ ⚠ الصفراء ملاحظات (مثلًا HTTPS مش ضروري لو المنظومة على شبكة المكتب بس).
+
+### 🌐 لو المنظومة حتنفتح من برا المكتب (إنترنت)
+HTTPS **إلزامي**: استعمل استضافة فيها شهادة SSL مجانية (Let's Encrypt)، وفي `.env`:
+
+```dotenv
+APP_URL=https://اسم-الموقع
+SESSION_SECURE_COOKIE=true
+```
+
+### 🛡️ الحماية الموجودة في المنظومة (للشرح للزبون)
+- قفل الحساب 5 دقايق بعد 5 محاولات دخول غلط، وكل محاولة تتسجّل.
+- كلمات السر: 10 أحرف (كبير، صغير، رقم، رمز)، والمشهورة ممنوعة.
+- كلمة مرور الموظف الجديد مؤقتة ويغيّرها بنفسه أول دخول.
+- إيقاف موظف أو تغيير كلمة سره يطلعه فورًا من كل الأجهزة.
+- الخروج التلقائي بعد ساعتين بدون استعمال.
+- صور الفحص في مجلد خاص ما ينفتحش إلا بتسجيل دخول.
+- التصدير للمدير بس، وكل عملية تتسجّل في سجل العمليات.
+- رؤوس أمان (CSP، منع فتح المنظومة داخل موقع ثاني، ...).
+
+---
+
 ## ✅ قائمة الفحص قبل المغادرة
 
 - [ ] المنظومة تفتح من `http://localhost` بعد **إعادة تشغيل الجهاز** (MySQL و Apache كخدمات).
+- [ ] `php artisan app:security-check` ما فيه ولا ✘.
 - [ ] `APP_DEBUG=false` في `.env`.
+- [ ] كلمة سر لـ MySQL root، و phpMyAdmin محلي بس.
 - [ ] الشعار واسم الشركة ظاهرين في الشريط العلوي والعقد.
 - [ ] نسخة احتياطية تجريبية نجحت، ومهمة النسخ اليومي موجودة.
 - [ ] حساب لكل موظف، وصاحب الشركة يعرف كلمة مرور المدير.

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
@@ -19,7 +20,7 @@ class CreateAdmin extends Command
     {
         $name = $this->ask('اسم المدير');
         $email = $this->ask('البريد الإلكتروني');
-        $password = $this->secret('كلمة المرور (8 أحرف على الأقل، حروف وأرقام)');
+        $password = $this->secret('كلمة المرور (10 أحرف على الأقل: حرف كبير وصغير ورقم ورمز)');
         $confirm = $this->secret('أعد كتابة كلمة المرور');
 
         $validator = Validator::make(
@@ -27,8 +28,9 @@ class CreateAdmin extends Command
             [
                 'name' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'unique:users,email'],
-                'password' => ['required', 'min:8', 'regex:/[A-Za-z]/', 'regex:/[0-9]/', 'confirmed'],
-            ]
+                'password' => ['required', 'confirmed', ...PasswordPolicy::rules()],
+            ],
+            PasswordPolicy::messages()
         );
 
         if ($validator->fails()) {

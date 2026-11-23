@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\UserRole;
+use App\Support\PasswordPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,13 +27,11 @@ class UserRequest extends FormRequest
             'is_active' => ['required', 'boolean'],
 
             // كلمة المرور: إجبارية في الإضافة، واختيارية في التعديل
+            // (سياسة موحّدة: 10 أحرف، كبير وصغير ورقم ورمز)
             'password' => [
                 $user ? 'nullable' : 'required',
-                'string',
-                'min:8',
-                'regex:/[A-Za-z]/',   // فيها حروف
-                'regex:/[0-9]/',      // وفيها أرقام
-                'confirmed',          // ومطابقة لحقل التأكيد
+                'confirmed',
+                ...PasswordPolicy::rules(),
             ],
         ];
     }
@@ -47,9 +46,7 @@ class UserRequest extends FormRequest
             'unique' => ':attribute مسجّل مسبقًا لمستخدم آخر.',
             'enum' => 'قيمة :attribute غير صحيحة.',
             'boolean' => 'قيمة :attribute غير صحيحة.',
-            'password.min' => 'كلمة المرور يجب ألا تقل عن 8 أحرف.',
-            'password.regex' => 'كلمة المرور يجب أن تحتوي على حروف وأرقام.',
-            'password.confirmed' => 'تأكيد كلمة المرور غير مطابق.',
+            ...PasswordPolicy::messages(),
         ];
     }
 
