@@ -18,9 +18,19 @@
 
 | الشيء | ملاحظة |
 |---|---|
-| فلاشة فيها: XAMPP (PHP 8.3+)، Composer، ونسخة المشروع | المشروع **مع** مجلد `public/build` جاهز (بعد `npm run build`) |
+| فلاشة فيها: XAMPP (PHP 8.3+) + **حزمة التركيب** | الحزمة تطلعها من جهازك بـ `make-release.bat v1.0.0` (شوف تحت) |
 | بيانات الشركة | الاسم، الهاتف، العنوان، الشعار (PNG)، بنود العقد |
 | أسماء وإيميلات الموظفين | لإنشاء حساباتهم |
+
+### 📦 تجهيز حزمة التركيب (على جهازك، الليلة اللي قبل)
+```bat
+cd C:\projects\car-rental
+git status
+git tag v1.0.0
+make-release.bat v1.0.0
+```
+يطلع `C:\projects\releases\car-rental-v1.0.0.zip`: نسخة نظيفة **من غير بياناتك ولا `.env` ولا الصور**، وفيها `vendor` و `public/build` جاهزين (ما تحتاجش Composer ولا Node عند الزبون).
+السكربت يرفض لو فيه تعديلات مش محفوظة أو تيستات فاشلة. عند الزبون: فك الضغط في `C:\car-rental` وكمّل من الخطوة 2.
 
 ### 📋 نصائح للزبون (يشتريها هو)
 - **UPS** (بطارية احتياطية): ضروري جدًا بسبب انقطاع الكهرباء.
@@ -40,16 +50,18 @@
 
 ## 2️⃣ نسخ المشروع
 
-انسخ مجلد المشروع إلى: `C:\car-rental` (بدون مجلد `node_modules`).
+فك ضغط **حزمة التركيب** (`car-rental-v1.0.0.zip`) في: `C:\car-rental`
 
 ثم في CMD:
 
 ```bat
 cd C:\car-rental
-composer install --no-dev --optimize-autoloader
 copy .env.example .env
 php artisan key:generate
 ```
+
+> الحزمة فيها `vendor` و `public/build` جاهزين، فما تحتاجش `composer install` ولا `npm` عند الزبون.
+> لو نسخت المشروع يدويًا بدل الحزمة: شغّل `composer install --no-dev --optimize-autoloader` قبلهم.
 
 ## 3️⃣ إعداد ملف `.env`
 

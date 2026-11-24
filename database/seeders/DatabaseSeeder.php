@@ -14,6 +14,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // حماية: ما يشتغلش أبدًا عند زبون (وضع production)، حتى لو حد كتب db:seed بالغلط
+        if (app()->isProduction()) {
+            $this->command->error('البيانات التجريبية ممنوعة في وضع production (عند الزبون).');
+
+            return;
+        }
+
         $this->call([
             UserSeeder::class,
             CarSeeder::class,
