@@ -28,4 +28,14 @@ class Setting extends Model
 
         Cache::forget(self::CACHE_KEY);
     }
+
+    /**
+     * يقسم نص بنود العقد لبنود: كل سطر بند، ويتجاهل الأسطر الفاضية.
+     * مهم: العلامة u ضرورية مع العربي، من غيرها \R يقسم الكلمة عند حرف "م"
+     * (لأن البايت الثاني من "م" هو 0x85 واللي يعتبره PCRE نهاية سطر).
+     */
+    public static function splitTerms(string $text): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/u', $text) ?: [])));
+    }
 }

@@ -30,3 +30,12 @@ it('يمنع الموظف من صفحة الإعدادات', function () {
     $this->actingAs($employee)->get(route('settings.edit'))->assertForbidden();
     $this->actingAs($employee)->put(route('settings.update'), ['name' => 'x', 'currency' => 'x'])->assertForbidden();
 });
+
+it('يقسم بنود العقد العربية بدون ما يكسر الحروف', function () {
+    $terms = Setting::splitTerms("يلتزم المستأجر بإعادة السيارة في التاريخ المحدد.\r\n\nيمنع استخدام السيارة خارج ليبيا.");
+
+    expect($terms)->toBe([
+        'يلتزم المستأجر بإعادة السيارة في التاريخ المحدد.',
+        'يمنع استخدام السيارة خارج ليبيا.',
+    ]);
+});

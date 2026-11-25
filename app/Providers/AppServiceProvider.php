@@ -57,7 +57,7 @@ class AppServiceProvider extends ServiceProvider
 
         // بنود العقد: كل سطر بند. لو فاضية نخلّوا البنود الافتراضية
         if (filled($settings['contract_terms'] ?? null)) {
-            $terms = array_values(array_filter(array_map('trim', preg_split('/\R/', $settings['contract_terms']))));
+            $terms = Setting::splitTerms($settings['contract_terms']);
             config(['company.contract_terms' => $terms]);
         }
     }
