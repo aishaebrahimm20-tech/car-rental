@@ -50,7 +50,7 @@
         .photo-row { display: grid; grid-template-columns: 18% 1fr 1fr; gap: 6px; align-items: start;
                      margin-bottom: 6px; break-inside: avoid; }
         .photo-row .lbl { font-weight: 600; padding-top: 4px; }
-        .photo-box { border: 1px solid #dee2e6; border-radius: 6px; height: 52mm; display: flex;
+        .photo-box { border: 1px solid #dee2e6; border-radius: 6px; height: 41mm; display: flex;
                      align-items: center; justify-content: center; overflow: hidden; background: #f8f9fa; }
         .photo-box img { width: 100%; height: 100%; object-fit: cover; }
         .photo-head { display: grid; grid-template-columns: 18% 1fr 1fr; gap: 6px; text-align: center;
@@ -59,7 +59,7 @@
         .extras .photo-box { height: 34mm; }
         .extras-block { break-inside: avoid; margin-bottom: 8px; }
 
-        .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 14px; break-inside: avoid; }
+        .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 10px; break-inside: avoid; }
         .signs .line { height: 34px; border-bottom: 1px solid #6c757d; margin: 4px 10px 3px; }
         .signs .center { text-align: center; }
 

@@ -13,9 +13,36 @@
         body { font-size: 12px; }
         .fs-3 { font-size: 1.3rem !important; }
         nav.navbar, aside, .no-print, .pagination, .btn, .alert-dismissible .btn-close { display: none !important; }
-        body { background: #fff !important; }
+        body, .bg-body-tertiary, .bg-light { background: #fff !important; }
         main { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; padding: 0 !important; }
-        .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; break-inside: avoid; }
+        /* ورقة A4 أضيق من شاشة الكمبيوتر: نخلّوا الأعمدة جنب بعض زي الشاشة بدل ما تنزل تحت بعض */
+        main > .row > .col-md-1 { flex: 0 0 8.3333% !important; max-width: 8.3333% !important; }
+        main > .row > .col-md-2 { flex: 0 0 16.6667% !important; max-width: 16.6667% !important; }
+        main > .row > .col-md-3 { flex: 0 0 25.0% !important; max-width: 25.0% !important; }
+        main > .row > .col-md-4 { flex: 0 0 33.3333% !important; max-width: 33.3333% !important; }
+        main > .row > .col-md-5 { flex: 0 0 41.6667% !important; max-width: 41.6667% !important; }
+        main > .row > .col-md-6 { flex: 0 0 50.0% !important; max-width: 50.0% !important; }
+        main > .row > .col-md-7 { flex: 0 0 58.3333% !important; max-width: 58.3333% !important; }
+        main > .row > .col-md-8 { flex: 0 0 66.6667% !important; max-width: 66.6667% !important; }
+        main > .row > .col-md-9 { flex: 0 0 75.0% !important; max-width: 75.0% !important; }
+        main > .row > .col-md-10 { flex: 0 0 83.3333% !important; max-width: 83.3333% !important; }
+        main > .row > .col-md-11 { flex: 0 0 91.6667% !important; max-width: 91.6667% !important; }
+        main > .row > .col-md-12 { flex: 0 0 100.0% !important; max-width: 100.0% !important; }
+        main > .row > .col-lg-1 { flex: 0 0 8.3333% !important; max-width: 8.3333% !important; }
+        main > .row > .col-lg-2 { flex: 0 0 16.6667% !important; max-width: 16.6667% !important; }
+        main > .row > .col-lg-3 { flex: 0 0 25.0% !important; max-width: 25.0% !important; }
+        main > .row > .col-lg-4 { flex: 0 0 33.3333% !important; max-width: 33.3333% !important; }
+        main > .row > .col-lg-5 { flex: 0 0 41.6667% !important; max-width: 41.6667% !important; }
+        main > .row > .col-lg-6 { flex: 0 0 50.0% !important; max-width: 50.0% !important; }
+        main > .row > .col-lg-7 { flex: 0 0 58.3333% !important; max-width: 58.3333% !important; }
+        main > .row > .col-lg-8 { flex: 0 0 66.6667% !important; max-width: 66.6667% !important; }
+        main > .row > .col-lg-9 { flex: 0 0 75.0% !important; max-width: 75.0% !important; }
+        main > .row > .col-lg-10 { flex: 0 0 83.3333% !important; max-width: 83.3333% !important; }
+        main > .row > .col-lg-11 { flex: 0 0 91.6667% !important; max-width: 91.6667% !important; }
+        main > .row > .col-lg-12 { flex: 0 0 100.0% !important; max-width: 100.0% !important; }
+        .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
+        .card:not(:has(table)) { break-inside: avoid; }
+        tr { break-inside: avoid; }
         .table-responsive { overflow: visible !important; }
         a { color: inherit !important; text-decoration: none !important; }
         .badge { border: 1px solid #adb5bd; }
